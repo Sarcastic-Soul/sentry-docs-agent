@@ -5,7 +5,7 @@ an `llms.txt` (Sentry, Stripe, Supabase, Cloudflare, Pydantic are configured). I
 docs, reads the right pages and answers with code and links.
 
 Every model call, tool call and token count goes to **Sentry Agent Tracing**. I used those traces
-to find and fix 7 problems across 6 releases (`docs-agent@v1` to `@v6`), including two bugs in how
+to find and fix problems across 7 releases (`docs-agent@v1` to `@v7`), including two bugs in how
 Sentry's own OpenAI integration records DeepSeek responses.
 
 Built for the [DEV Sentry Agent Tracing Challenge](https://dev.to/challenges/sentry-2026-12-02).
@@ -41,6 +41,7 @@ Each version is a Sentry release, so the same benchmark can be compared release 
 | v4 | "when to stop" rule + forced final answer at the step limit (empty answers) | `--loop-v4` |
 | v5 | model thinking off (34% faster, same graded quality) | `--no-thinking` |
 | v6 | platform filter falls back to unfiltered search when it matches nothing (regression on Stripe) | `--search-fallback` |
+| v7 | add `sitemap.xml` pages that `llms.txt` leaves out (Stripe: 485 to 3,743 pages); curated pages keep the top 5 search slots | `--sitemap-index` |
 
 `--version vN` sets all flags up to that version and the release name `docs-agent@vN`.
 
@@ -76,6 +77,11 @@ Instrumentation fixes for DeepSeek on the OpenAI integration (both on with `--ca
 - `enable_response_text_fix()`: for Chat Completions the integration stores the whole message
   object as `gen_ai.response.text` (`"None"` for tool-calling turns); this splits it into text,
   tool calls and reasoning.
+
+## Project page
+
+`site/index.html` is a one-page write-up of the results, styled like Sentry's own UI. Open it in a
+browser; it has no build step.
 
 ## Tests
 

@@ -1,0 +1,775 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docs Agent: I traced it with Sentry, and Sentry got my bill wrong by 3.7x</title>
+<meta name="description" content="A Python docs agent traced with Sentry Agent Tracing. Eight problems found in the traces, each fixed as a Sentry release.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<style>
+  :root{
+    /* Sentry product palette (see sentry-style-notes.md) */
+    --ink:#2b2233;          /* main text, Sentry docs gray-500 */
+    --ink-2:#6e6279;        /* muted text */
+    --ink-3:#80708f;        /* faint text, Sentry gray-300 */
+    --line:#e3dfe8;         /* 1px borders */
+    --line-2:#efecf3;       /* hairlines */
+    --page:#fbfafc;         /* app background */
+    --panel:#fefefe;        /* panels */
+    --rail:#f5f3f8;         /* side nav surfaces */
+    --purple:#6c5fc7;       /* primary */
+    --purple-d:#5a4eb4;
+    --purple-l:#e1dff3;
+    --purple-t:#f1effa;
+    --pink:#f0369a;         /* waterfall bars */
+    --coral:#ff6e6e;
+    --green:#2f8f63;
+    --green-t:#e4f4ec;
+    --red:#d6333b;
+    --red-t:#fbe9ea;
+    --amber:#b5760b;
+    --amber-t:#fbf1db;
+    --orange:#f5a02d;
+    --code-bg:#faf9fb;
+    --r:6px;
+    --mono:"Roboto Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:72px}
+  body{margin:0;background:var(--page);color:var(--ink);font:400 15px/1.55 Rubik,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:var(--purple);text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px}
+  a:hover{color:var(--purple-d)}
+  :focus-visible{outline:2px solid var(--purple);outline-offset:2px;border-radius:4px}
+  code,.mono{font-family:var(--mono);font-size:.86em}
+  i.ph{font-size:1.15em;vertical-align:-.15em}
+
+  /* ---------- shell ---------- */
+  .shell{display:grid;grid-template-columns:72px 232px minmax(0,1fr);min-height:100vh}
+  .rail{background:var(--panel);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;
+    display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:6px}
+  .org{width:40px;height:40px;border-radius:8px;background:var(--orange);color:#3a2300;font-weight:600;font-size:18px;
+    display:grid;place-items:center;border:1px solid #d98816;margin-bottom:10px}
+  .rail a.ri{display:flex;flex-direction:column;align-items:center;gap:2px;width:60px;padding:8px 0 6px;border-radius:8px;
+    color:var(--ink-2);text-decoration:none;font-size:11.5px;font-weight:500}
+  .rail a.ri i{font-size:26px}
+  .rail a.ri:hover{background:var(--rail);color:var(--ink)}
+  .rail a.ri.on{background:var(--purple-t);color:var(--purple);box-shadow:inset 0 0 0 1px var(--purple-l)}
+  .rail .av{margin-top:auto;width:36px;height:36px;border-radius:8px;background:#a43a8f;color:#fff6fb;font-weight:600;font-size:14px;display:grid;place-items:center}
+
+  .subnav{background:var(--rail);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;padding:16px 14px;overflow:auto}
+  .subnav h2{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:600;margin:2px 4px 14px}
+  .subnav h2 i{color:var(--ink-2)}
+  .subnav a{display:block;padding:7px 12px;border-radius:var(--r);color:var(--ink-2);text-decoration:none;font-size:14.5px}
+  .subnav a:hover{color:var(--ink)}
+  .subnav a.on{background:var(--panel);color:var(--purple);font-weight:500;box-shadow:0 0 0 1px var(--purple-l)}
+  .subnav hr{border:0;border-top:1px solid var(--line);margin:12px 4px}
+  .subnav .grp{font-weight:600;font-size:14.5px;padding:6px 4px 4px;display:flex;align-items:center;gap:6px}
+  .subnav a.q{display:flex;align-items:center;gap:8px}
+  .subnav a.q i{color:var(--ink-3)}
+  .live{width:20px;height:20px;border-radius:5px;background:var(--green-t);color:var(--green);display:inline-grid;place-items:center;font-size:13px}
+
+  main{min-width:0}
+  .topbar{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line);
+    display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 28px;height:56px}
+  .crumbs{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink-2);min-width:0;white-space:nowrap;overflow:hidden}
+  .crumbs b{color:var(--ink);font-weight:500;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
+  .crumbs .sep{color:var(--ink-3)}
+  .topact{display:flex;gap:8px}
+
+  /* buttons: white, 1px border, small raised edge. Primary = solid purple */
+  .btn{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border-radius:var(--r);
+    background:var(--panel);color:var(--ink);border:1px solid var(--line);box-shadow:0 2px 0 var(--line-2);
+    font:500 14px/1 Rubik,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}
+  .btn:hover{background:var(--rail);color:var(--ink)}
+  .btn.pri{background:var(--purple);border-color:#5a4eb4;color:#fff;box-shadow:0 2px 0 #4a3f9c}
+  .btn.pri:hover{background:var(--purple-d);color:#fff}
+
+  .page{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:0}
+  .col-main{padding:28px 32px 60px;min-width:0;border-right:1px solid var(--line)}
+  .col-side{padding:24px 24px 60px;background:var(--panel)}
+
+  /* ---------- header ---------- */
+  .head{display:flex;justify-content:space-between;gap:24px;align-items:flex-start}
+  h1{font-size:34px;line-height:1.15;font-weight:600;letter-spacing:-.01em;margin:0 0 10px;max-width:22ch}
+  .culprit{display:flex;gap:10px;align-items:baseline;font-size:15px;margin:0 0 6px}
+  .culprit:before{content:"";width:3px;align-self:stretch;background:var(--orange);border-radius:2px;flex:none}
+  .culprit .mono{color:var(--ink)}
+  .lede{font-size:16px;color:var(--ink);max-width:62ch;margin:14px 0 18px}
+  .stats{display:flex;gap:22px;flex:none;text-align:right}
+  .stat small{display:block;color:var(--ink-2);font-size:13px}
+  .stat b{font-size:26px;font-weight:500;line-height:1.1}
+  .stat.pur b{color:var(--purple)}
+
+  .meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--ink);padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:6px}
+  .meta span{display:inline-flex;align-items:center;gap:7px}
+  .meta i{color:var(--ink-2)}
+  .meta .warn{color:var(--amber)}
+  .meta .warn i{color:var(--amber)}
+
+  .actions{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+
+  /* ---------- sections ---------- */
+  section{padding-top:36px}
+  .sec-h{display:flex;align-items:center;gap:8px;margin:0 0 14px;font-size:20px;font-weight:600}
+  .sec-h i{font-size:18px;color:var(--ink-2)}
+  .sec-sub{color:var(--ink-2);margin:-6px 0 16px;max-width:70ch;font-size:15px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:8px}
+
+  /* tag distribution bars (issue page) */
+  .tagbars{padding:18px 20px;display:grid;gap:22px}
+  .tb h3{margin:0 0 10px;font-size:13px;font-weight:500;color:var(--ink-2);font-family:var(--mono);text-transform:none}
+  .tb-row{display:grid;grid-template-columns:150px minmax(0,1fr) 150px;gap:14px;align-items:center;font-size:14px;padding:3px 0}
+  .tb-row .k{color:var(--ink)}
+  .track{height:12px;border-radius:3px;background:var(--line-2);position:relative;overflow:hidden}
+  .fill{position:absolute;inset:0 auto 0 0;background:var(--purple);border-radius:3px}
+  .fill.red{background:var(--red)}
+  .fill.grey{background:#a99fb6}
+  .tb-row .v{font-family:var(--mono);font-size:13px;color:var(--ink);text-align:right}
+  .note{font-size:13.5px;color:var(--ink-2);margin:0;padding-top:10px;border-top:1px solid var(--line-2)}
+
+  /* highlights kv */
+  .kv{display:grid;grid-template-columns:1fr 1fr;gap:0 32px;padding:14px 16px;font-family:var(--mono);font-size:13px}
+  .kv div{display:grid;grid-template-columns:104px 1fr;padding:5px 8px;gap:8px}
+  .kv div:nth-child(4n+1),.kv div:nth-child(4n+2){background:var(--code-bg)}
+  .kv dt{color:var(--ink-2)}
+  .kv dd{margin:0;color:var(--ink);word-break:break-word}
+
+  /* issue stream */
+  .stream{overflow:hidden}
+  .stream-h,.iss{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.1fr) 128px;gap:20px;padding:0 20px;align-items:start}
+  .stream-h{height:40px;background:var(--rail);border-bottom:1px solid var(--line);font-size:13px;font-weight:500;color:var(--ink-2)}
+  .iss{padding-top:16px;padding-bottom:16px;border-bottom:1px solid var(--line-2);position:relative}
+  .iss:last-child{border-bottom:0}
+  .iss:hover{background:var(--code-bg)}
+  .iss h3{margin:0;font-size:15.5px;font-weight:600;line-height:1.4}
+  .iss h3 .lvl{margin-right:9px}
+  .iss h3 .id{font:400 12.5px var(--mono);color:var(--ink-3);margin-left:6px;white-space:nowrap}
+  .iss .cul{font:400 12.5px/1.45 var(--mono);color:var(--ink-2);margin:3px 0 8px;word-break:break-word}
+  .iss p{margin:0;font-size:14px;color:var(--ink);max-width:56ch}
+  .iss .res{font-size:14px;padding-top:2px}
+  .iss .res>.mono{font-size:15px;font-weight:500}
+  .iss .res .mono{font-size:13px}
+  .iss .res .arrow{color:var(--ink-3);padding:0 4px}
+  .iss .res small{display:block;color:var(--ink-2);font-size:13px;margin-top:4px}
+  .iss .rel{text-align:right;padding-top:2px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .chip{display:inline-flex;align-items:center;gap:5px;font:500 12px/1 Rubik,sans-serif;padding:4px 7px;border-radius:5px;background:var(--rail);color:var(--ink-2);border:1px solid var(--line)}
+  .chip.theirs{background:var(--amber-t);border-color:#efd9a3;color:#7d500a}
+  .chip.mine{background:var(--purple-t);border-color:var(--purple-l);color:#4b3f9e}
+  .chip.ok{background:var(--green-t);border-color:#bfe3d0;color:#1f6a48}
+  .chip.bad{background:var(--red-t);border-color:#f1c3c6;color:#a3252c}
+  .rellink{font:500 13px var(--mono);padding:3px 6px;border-radius:4px;background:var(--purple-t);text-decoration:none;display:inline-block}
+  .rellink:hover{background:var(--purple-l)}
+  .lvl{display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--red);flex:none;transform:translateY(-1px)}
+  .lvl.w{background:var(--orange)}
+  .lvl.i{background:#a99fb6}
+
+  /* results table (dashboard widget) */
+  .widget-h{padding:14px 20px;border-bottom:1px solid var(--line);font-weight:600;font-size:15px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .widget-h span{font-weight:400;color:var(--ink-2);font-size:13.5px}
+  .tscroll{overflow-x:auto}
+  table.res{border-collapse:collapse;width:100%;min-width:700px;font-size:14px}
+  .res th,.res td{padding:12px 16px;text-align:right;border-bottom:1px solid var(--line-2);white-space:nowrap}
+  .res thead th{font-weight:500;color:var(--ink-2);background:var(--code-bg);border-bottom:1px solid var(--line);padding-top:11px;padding-bottom:11px}
+  .res th:first-child,.res td:first-child{text-align:left;position:sticky;left:0;background:var(--panel);z-index:1;white-space:normal;min-width:170px;font-weight:400}
+  .res thead th:first-child{background:var(--code-bg);font-family:var(--mono);font-size:12.5px}
+  .res tbody tr:last-child td{border-bottom:0}
+  .res tbody tr:hover td{background:var(--code-bg)}
+  .res td{font-variant-numeric:tabular-nums}
+  .res td.dash{color:var(--ink-3)}
+  .res .what td{color:var(--ink-2);font-size:13px;white-space:normal;vertical-align:top;line-height:1.35}
+  .res td.bad{color:var(--red);font-weight:500}
+  .res td.good{color:var(--green);font-weight:500}
+  .res thead a{font-family:var(--mono);font-weight:500;font-size:13px}
+  .res .ver-live{color:var(--amber)}
+  .res tr.hl td{background:var(--red-t)}
+  .res tr.hl td:first-child{background:var(--red-t)}
+  .res tr.hl:hover td{background:var(--red-t)}
+
+  /* waterfall */
+  .wf{overflow:hidden}
+  .wf-top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line)}
+  .wf-top .t{display:flex;align-items:center;gap:8px;font-weight:600}
+  .wf-top .m{font-size:13.5px;color:var(--ink-2);display:flex;gap:16px;flex-wrap:wrap}
+  .wf-top .m b{color:var(--ink);font-weight:500}
+  .wf-axis,.wf-row{display:grid;grid-template-columns:minmax(0,53%) minmax(0,1fr)}
+  .wf-axis{border-bottom:1px solid var(--line);font:400 12px var(--mono);color:var(--ink-2);height:34px;align-items:end}
+  .wf-axis .ticks{position:relative;height:100%;border-left:1px solid var(--line)}
+  .wf-axis .ticks span{position:absolute;bottom:6px;transform:translateX(0)}
+  .wf-axis .ticks span:first-child{left:4px}
+  .wf-row{min-height:32px;align-items:center;font-size:13.5px}
+  .wf-row:nth-child(even){background:var(--code-bg)}
+  .wf-row:hover{background:var(--purple-t)}
+  .wf-name{display:flex;align-items:center;gap:8px;padding:5px 12px 5px calc(14px + var(--d,0) * 22px);min-width:0;position:relative}
+  .wf-name .tx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .wf-name b{font-weight:600}
+  .wf-name .dsc{color:var(--ink-2)}
+  .pyi{width:16px;height:16px;border-radius:3px;background:#3d6c9e;position:relative;flex:none;overflow:hidden}
+  .pyi:after{content:"";position:absolute;right:0;bottom:0;width:9px;height:9px;background:#f2c931;border-top-left-radius:6px}
+  .cnt{display:inline-flex;align-items:center;gap:2px;font:500 11.5px var(--mono);border:1px solid var(--line);border-radius:999px;padding:1px 6px;background:var(--panel);color:var(--ink-2);flex:none}
+  .wf-name .stem{position:absolute;left:calc(14px + (var(--d,1) - 1) * 22px + 4px);top:0;bottom:50%;width:12px;border-left:1px solid var(--line);border-bottom:1px solid var(--line);border-bottom-left-radius:4px;pointer-events:none}
+  .wf-name.d0 .stem{display:none}
+  .wf-track{position:relative;height:32px;border-left:1px solid var(--line);
+    background-image:linear-gradient(to right,var(--line-2) 1px,transparent 1px);background-size:25% 100%;background-repeat:no-repeat}
+  .wf-track .bar{position:absolute;top:8px;height:16px;border-radius:2px;background:var(--pink)}
+  .wf-track .bar.c{background:var(--coral)}
+  .wf-track .bar.t{min-width:2px}
+  .wf-track .lab{position:absolute;top:0;font:400 12.5px/32px var(--mono);color:var(--ink);padding:0 6px;white-space:nowrap}
+  .wf-track .lab.in{color:#fff;text-align:right;transform:translateX(-100%);padding:0 6px}
+  .wf-track .lab.left{transform:translateX(-100%)}
+  .wf-more{padding:10px 18px;font-size:13.5px;color:var(--ink-2);border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2);background:var(--panel);display:flex;gap:8px;align-items:center}
+  .st-err{color:var(--red);font:500 11.5px var(--mono);border:1px solid #f1c3c6;background:var(--red-t);border-radius:4px;padding:1px 5px;flex:none}
+  .wf-legend{display:flex;gap:18px;flex-wrap:wrap;padding:12px 18px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-2)}
+  .wf-legend span{display:inline-flex;align-items:center;gap:7px}
+  .sw{width:12px;height:12px;border-radius:2px;display:inline-block}
+
+  /* span types table */
+  .spans{margin-top:20px;overflow:hidden}
+  .spans table{width:100%;border-collapse:collapse;font-size:14px}
+  .spans th,.spans td{text-align:left;padding:11px 18px;border-bottom:1px solid var(--line-2);vertical-align:top}
+  .spans thead th{background:var(--code-bg);color:var(--ink-2);font-weight:500;font-size:13px;border-bottom:1px solid var(--line)}
+  .spans tr:last-child td{border-bottom:0}
+  .spans td:first-child{white-space:nowrap}
+
+  /* figures */
+  .figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+  figure{margin:0}
+  .frame{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+  .frame .bar{display:flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--rail);font:400 12px var(--mono);color:var(--ink-2)}
+  .frame .bar i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#d5cfdd}
+  .frame img{display:block;width:100%;height:auto}
+  .frame.crop img{height:430px;object-fit:cover;object-position:top left}
+  .zoom{position:relative;overflow:hidden;aspect-ratio:1/1}
+  .zoom img{position:absolute;width:294%;max-width:none;left:-194%;top:-48.5%}
+  figcaption{font-size:13.5px;color:var(--ink-2);margin-top:9px}
+  figcaption b{color:var(--ink);font-weight:500}
+  .figs .wide{grid-column:1/-1}
+
+  /* side column */
+  .side-blk{padding:0 0 18px;margin:0 0 18px;border-bottom:1px solid var(--line)}
+  .side-blk:last-child{border:0}
+  .side-blk h4{margin:0 0 10px;font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px}
+  .side-blk h4 i{color:var(--ink-2)}
+  .seen{font-size:14.5px;margin:0 0 12px}
+  .seen small{display:block;color:var(--ink-2);font-size:13px}
+  .rel-list{list-style:none;margin:0;padding:0;display:grid;gap:0}
+  .rel-list li{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line-2);font-size:13.5px}
+  .rel-list li:last-child{border:0}
+  .rel-list .live7{color:var(--amber)}
+  .rel-list a{font-family:var(--mono);font-size:13px}
+  .rel-list span{color:var(--ink-2)}
+  .linkcard{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);text-decoration:none;color:var(--ink);margin-bottom:10px;box-shadow:0 2px 0 var(--line-2)}
+  .linkcard:hover{background:var(--rail);color:var(--ink)}
+  .linkcard i{font-size:22px;color:var(--purple)}
+  .linkcard b{display:block;font-weight:500;font-size:14.5px}
+  .linkcard small{display:block;color:var(--ink-2);font-size:12.5px;font-family:var(--mono);overflow-wrap:anywhere}
+  .tagk{display:grid;grid-template-columns:90px 1fr;gap:6px 10px;font-size:13.5px;margin:0}
+  .tagk dt{font-family:var(--mono);color:var(--ink-2);font-size:12.5px;padding-top:1px}
+  .tagk dd{margin:0}
+
+  .tabs{display:none}
+  footer{padding:28px 32px 40px;color:var(--ink-2);font-size:13.5px;border-top:1px solid var(--line);background:var(--panel)}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:1280px){
+    .page{grid-template-columns:minmax(0,1fr)}
+    .col-main{border-right:0}
+    .col-side{border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;padding:24px 32px 44px}
+    .col-side .side-blk{border-bottom:1px solid var(--line)}
+    .stats{display:none}
+  }
+  @media (max-width:980px){
+    .shell{grid-template-columns:minmax(0,1fr)}
+    .rail,.subnav{display:none}
+    .topbar{padding:0 16px}
+    .col-main{padding:22px 16px 40px}
+    .col-side{grid-template-columns:minmax(0,1fr);padding:22px 16px 36px}
+    h1{font-size:28px;max-width:none}
+    .tabs{display:flex;gap:4px;overflow-x:auto;padding:8px 16px;background:var(--rail);border-bottom:1px solid var(--line);position:sticky;top:56px;z-index:4;scrollbar-width:none}
+    .tabs a{padding:8px 12px;border-radius:var(--r);color:var(--ink-2);text-decoration:none;font-size:14px;white-space:nowrap;min-height:40px;display:flex;align-items:center}
+    .tabs a.on{background:var(--purple-t);color:var(--purple);font-weight:500}
+    html{scroll-padding-top:120px}
+    .stream-h{display:none}
+    .iss{grid-template-columns:minmax(0,1fr);gap:10px}
+    .iss .rel{text-align:left;order:3}
+    .iss .res{order:2}
+    .tb-row{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}
+    .tb-row .track{grid-column:1/-1;order:3}
+    .kv{grid-template-columns:1fr;padding:10px}
+    .kv div:nth-child(n){background:transparent}
+    .kv div:nth-child(odd){background:var(--code-bg)}
+    .kv div{grid-template-columns:96px 1fr}
+    .figs{grid-template-columns:minmax(0,1fr)}
+    .frame.crop img{height:300px}
+    .topact .btn span.t{display:none}
+    .topact .btn{padding:0 11px}
+    .meta{gap:8px 14px;font-size:13.5px}
+    .wf-axis{display:none}
+    .wf-row{display:block;padding:6px 0 8px}
+    .wf-row:nth-child(even){background:var(--code-bg)}
+    .wf-name{padding-top:3px;padding-bottom:4px}
+    .wf-track{height:22px;border-left:0;margin:0 14px 0 calc(14px + var(--d,0) * 14px);background:var(--line-2);border-radius:3px}
+    .wf-name{padding-left:calc(14px + var(--d,0) * 14px)}
+    .wf-name .stem{display:none}
+    .wf-track .bar{top:3px;height:16px}
+    .wf-track .lab{font:400 12px/22px var(--mono)}
+    .spans th:nth-child(3),.spans td:nth-child(3){display:none}
+    .spans td:first-child{white-space:normal;word-break:break-word}
+  }
+  @media (max-width:520px){
+    h1{font-size:25px}
+    .lede{font-size:15.5px}
+    .actions .btn{flex:1 1 100%;justify-content:center;min-height:44px}
+    .topact .btn:not(.pri){display:none}
+    .widget-h span{display:none}
+    .sec-h{font-size:18px}
+  }
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- far-left icon rail (like the Sentry app) -->
+  <nav class="rail" aria-label="Sections">
+    <div class="org" title="Docs Agent">D</div>
+    <a class="ri" href="#problems"><i class="ph ph-tray"></i>Issues</a>
+    <a class="ri on" href="#top" aria-current="page"><i class="ph ph-compass"></i>Explore</a>
+    <a class="ri" href="#results"><i class="ph ph-squares-four"></i>Results</a>
+    <a class="ri" href="#links"><i class="ph ph-siren"></i>Links</a>
+    <div class="av" aria-hidden="true">AK</div>
+  </nav>
+
+  <!-- second column -->
+  <aside class="subnav" aria-label="On this page">
+    <h2>Explore <i class="ph ph-caret-double-left"></i></h2>
+    <a class="on" href="#top" data-spy="top">Summary</a>
+    <a href="#problems" data-spy="problems">Problems found</a>
+    <a href="#results" data-spy="results">Release results</a>
+    <a href="#trace" data-spy="trace">One agent turn</a>
+    <a href="#shots" data-spy="shots">From Sentry</a>
+    <a href="#links">Repo and post</a>
+    <hr>
+    <div class="grp"><i class="ph ph-caret-down"></i> Releases</div>
+    <a class="q" href="#results"><i class="ph ph-package"></i> docs-agent@v1</a>
+    <a class="q" href="#results"><i class="ph ph-package"></i> docs-agent@v2</a>
+    <a class="q" href="#results"><i class="ph ph-package"></i> docs-agent@v3</a>
+    <a class="q" href="#results"><i class="ph ph-package"></i> docs-agent@v4</a>
+    <a class="q" href="#results"><i class="ph ph-package"></i> docs-agent@v5</a>
+    <a class="q" href="#results"><i class="ph ph-package"></i> docs-agent@v6</a>
+    <a class="q" href="#stripe-v7"><i class="ph ph-package"></i> docs-agent@v7</a>
+    <hr>
+    <a class="q" href="#trace"><span class="live"><i class="ph ph-broadcast"></i></span> Agents</a>
+  </aside>
+
+  <main id="top">
+    <header class="topbar">
+      <div class="crumbs"><span>Explore</span><span class="sep">/</span><span>Agents</span><span class="sep">/</span>
+        <b><span class="pyi" aria-hidden="true"></span>Docs Agent</b></div>
+      <div class="topact">
+        <a class="btn" href="#"><i class="ph ph-article"></i><span class="t">Read the post</span></a>
+        <a class="btn pri" href="https://github.com/Sarcastic-Soul/sentry-docs-agent"><i class="ph ph-github-logo"></i><span class="t">View on GitHub</span></a>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="Sections">
+      <a class="on" href="#top">Summary</a><a href="#problems">Problems</a><a href="#results">Results</a><a href="#trace">Trace</a><a href="#shots">Sentry</a><a href="#links">Links</a>
+    </nav>
+
+    <div class="page">
+      <div class="col-main">
+
+        <!-- header: issue-details style -->
+        <div class="head">
+          <div>
+            <h1>Sentry showed my bill 3.7x too high</h1>
+            <p class="culprit"><span class="mono">invoke_agent Docs Agent</span></p>
+          </div>
+          <div class="stats" aria-label="Key numbers">
+            <div class="stat"><small>Problems found</small><b>8</b></div>
+            <div class="stat"><small>Releases</small><b>7</b></div>
+            <div class="stat pur"><small>Turn time</small><b>27.3s to 17.0s</b></div>
+          </div>
+        </div>
+
+        <p class="lede">Docs Agent answers setup questions from docs sites: Sentry, Stripe, Supabase and Cloudflare.
+          I traced it with Sentry Agent Tracing. The traces (and an answer grader) showed 8 problems, and each fix shipped as its own Sentry release,
+          <code>docs-agent@v1</code> to <code>@v7</code>. The two biggest findings are about Sentry itself: its OpenAI integration
+          misses DeepSeek's prompt-cache hits when they come through a gateway, and Sentry's own docs sitemap hides every framework guide.</p>
+
+        <div class="meta">
+          <span><i class="ph ph-package"></i><a href="#results">v7</a></span>
+          <span><i class="ph ph-code"></i>Python, sentry-sdk 3.1</span>
+          <span><i class="ph ph-cpu"></i>DeepSeek v4.1 Flash via TokenRouter</span>
+          <span><i class="ph ph-globe-hemisphere-west"></i>Sentry, Stripe, Supabase, Cloudflare docs</span>
+          <span><i class="ph ph-browser"></i>dev</span>
+        </div>
+
+        <div class="actions">
+          <a class="btn pri" href="https://github.com/Sarcastic-Soul/sentry-docs-agent"><i class="ph ph-github-logo"></i>View the repo</a>
+          <a class="btn" href="#"><i class="ph ph-article"></i>Read the DEV post</a>
+          <a class="btn" href="#problems"><i class="ph ph-list-bullets"></i>Jump to the 7 problems</a>
+        </div>
+
+        <!-- headline numbers -->
+        <section id="summary">
+          <h2 class="sec-h"><i class="ph ph-caret-down"></i>The wrong bill</h2>
+          <p class="sec-sub">Sentry's OpenAI integration only reads OpenAI's cached-token field. Through TokenRouter, DeepSeek's responses leave that field empty and report cache hits in DeepSeek's own field, so Sentry saw none and priced every token in full. My cost alert fired on that wrong number.</p>
+          <div class="panel tagbars">
+            <div class="tb">
+              <h3>cost of 20 conversations, release v1</h3>
+              <div class="tb-row"><span class="k">cost Sentry showed</span><div class="track"><div class="fill red" style="width:100%"></div></div><span class="v">$0.205</span></div>
+              <div class="tb-row"><span class="k">true cost</span><div class="track"><div class="fill" style="width:26.7%"></div></div><span class="v">$0.055</span></div>
+              <div class="tb-row"><span class="k">after the fix, v2</span><div class="track"><div class="fill grey" style="width:23.4%"></div></div><span class="v">$0.048</span></div>
+            </div>
+            <div class="tb">
+              <h3>share of input tokens served from cache</h3>
+              <div class="tb-row"><span class="k">Sentry, v1</span><div class="track"><div class="fill red" style="width:0.6%"></div></div><span class="v">0%</span></div>
+              <div class="tb-row"><span class="k">DeepSeek, v1</span><div class="track"><div class="fill" style="width:82.1%"></div></div><span class="v">82.1%</span></div>
+              <div class="tb-row"><span class="k">Sentry, v2</span><div class="track"><div class="fill grey" style="width:83.3%"></div></div><span class="v">83.3%</span></div>
+            </div>
+            <p class="note">The fix is a 20-line wrapper that also reads DeepSeek's <code>usage.prompt_cache_hit_tokens</code>.</p>
+          </div>
+        </section>
+
+        <section id="highlights">
+          <h2 class="sec-h"><i class="ph ph-caret-down"></i>Highlights</h2>
+          <div class="panel">
+            <dl class="kv">
+              <div><dt>agent</dt><dd>Docs Agent, about 200 lines of Python</dd></div>
+              <div><dt>tools</dt><dd>search_docs, read_doc</dd></div>
+              <div><dt>index</dt><dd>llms.txt and sitemap of each docs site</dd></div>
+              <div><dt>benchmark</dt><dd>20 scripted 3-turn conversations (Sentry docs)</dd></div>
+              <div><dt>model</dt><dd>deepseek-v4.1-flash</dd></div>
+              <div><dt>compare</dt><dd>same questions, release by release</dd></div>
+              <div><dt>spans</dt><dd>gen_ai.invoke_agent, gen_ai.chat, gen_ai.execute_tool</dd></div>
+              <div><dt>conversations</dt><dd>sentry_sdk.ai.set_conversation_id</dd></div>
+            </dl>
+          </div>
+        </section>
+
+        <!-- issue stream -->
+        <section id="problems">
+          <h2 class="sec-h"><i class="ph ph-caret-down"></i>Problems found in the traces</h2>
+          <p class="sec-sub">Laid out like Sentry's issue list. The amber tag marks problems on Sentry's side, the purple tag marks bugs in my own code.</p>
+          <div class="panel stream">
+            <div class="stream-h"><span>Problem</span><span>What changed</span><span style="text-align:right">Fixed in</span></div>
+
+            <article class="iss">
+              <div>
+                <h3><span class="lvl" title="error"></span>Cache hit rate shows 0%, so cost is 3.7x too high <span class="id">Problem 1</span></h3>
+                <div class="cul">sentry_sdk OpenAI integration &middot; usage.prompt_cache_hit_tokens</div>
+                <p>DeepSeek caches repeated prompt prefixes. Sentry did not read that field, and my cost alert fired on the wrong number.</p>
+                <div class="chips"><span class="chip theirs"><i class="ph ph-warning"></i>In Sentry</span><span class="chip ok"><i class="ph ph-check"></i>Resolved</span></div>
+              </div>
+              <div class="res"><span class="mono">$0.205</span><span class="arrow"><i class="ph ph-arrow-right"></i></span><span class="mono">$0.048</span>
+                <small>true cost $0.050. Cached share 0% to 83.3%. The alert returned to baseline by itself.</small></div>
+              <div class="rel"><a class="rellink" href="#results">v2</a></div>
+            </article>
+
+            <article class="iss">
+              <div>
+                <h3><span class="lvl" title="error"></span>Sentry docs sitemap has no framework guides <span class="id">Problem 2</span></h3>
+                <div class="cul">docs.sentry.io/sitemap.md &middot; platforms/*/guides/*</div>
+                <p>The sitemap says it lists every page, but it has 2,016 pages and none of the Node.js, Next.js, Express or Django guides. The agent searched in circles.</p>
+                <div class="chips"><span class="chip theirs"><i class="ph ph-warning"></i>In Sentry's docs</span><span class="chip ok"><i class="ph ph-check"></i>Resolved</span></div>
+              </div>
+              <div class="res"><span class="mono">15</span><span class="arrow"><i class="ph ph-arrow-right"></i></span><span class="mono">4</span> tool calls
+                <small>Index grew from 2,016 to 3,852 pages. Node.js pages: 0 to 26.</small></div>
+              <div class="rel"><a class="rellink" href="#results">v3</a></div>
+            </article>
+
+            <article class="iss">
+              <div>
+                <h3><span class="lvl" title="error"></span>Empty answers, and every run showed status ok <span class="id">Problem 3</span></h3>
+                <div class="cul">run_agent &middot; tags[trace_agent.hit_max_steps,boolean]:true</div>
+                <p>Hitting the 8-step limit returned an empty string. The agent had read the right pages and kept searching. Now it has a stop rule, and no answer opens a Sentry issue.</p>
+                <div class="chips"><span class="chip mine"><i class="ph ph-user"></i>In my code</span><span class="chip ok"><i class="ph ph-check"></i>Resolved</span></div>
+              </div>
+              <div class="res"><span class="mono">4</span><span class="arrow"><i class="ph ph-arrow-right"></i></span><span class="mono">0</span> empty answers
+                <small>Input tokens per turn 35.7k to 22.0k.</small></div>
+              <div class="rel"><a class="rellink" href="#results">v4</a></div>
+            </article>
+
+            <article class="iss">
+              <div>
+                <h3><span class="lvl w" title="warning"></span>read_doc turned llms.txt into llms.txt.md, a 404 <span class="id">Problem 4</span></h3>
+                <div class="cul">gen_ai.execute_tool read_doc &middot; HTTP 404</div>
+                <p>My tool added <code>.md</code> to every URL. One of the 4 failed tool calls in v1.</p>
+                <div class="chips"><span class="chip mine"><i class="ph ph-user"></i>In my code</span><span class="chip ok"><i class="ph ph-check"></i>Resolved</span></div>
+              </div>
+              <div class="res"><span class="mono">4</span><span class="arrow"><i class="ph ph-arrow-right"></i></span><span class="mono">0</span> failed tool calls
+                <small>Gone by v4.</small></div>
+              <div class="rel"><a class="rellink" href="#results">v3</a></div>
+            </article>
+
+            <article class="iss">
+              <div>
+                <h3><span class="lvl w" title="warning"></span>Slow turns come from the model thinking, not the tools <span class="id">Problem 5</span></h3>
+                <div class="cul">gen_ai.chat &middot; 15,329 of 57,248 output tokens were reasoning</div>
+                <p>Tools take milliseconds (search 4 ms, page read about 200 ms). Model calls take seconds. Turning thinking off was an experiment, so I added an answer grader to check quality.</p>
+                <div class="chips"><span class="chip mine"><i class="ph ph-user"></i>In my code</span><span class="chip ok"><i class="ph ph-check"></i>Resolved</span></div>
+              </div>
+              <div class="res"><span class="mono">26.2s</span><span class="arrow"><i class="ph ph-arrow-right"></i></span><span class="mono">17.3s</span> per turn
+                <small>34% faster. Graded correct 4.65 to 4.60, complete 4.90 to 4.88.</small></div>
+              <div class="rel"><a class="rellink" href="#results">v5</a></div>
+            </article>
+
+            <article class="iss">
+              <div>
+                <h3><span class="lvl i" title="info"></span>Transcripts show "None" as the model's reply <span class="id">Problem 6</span></h3>
+                <div class="cul">gen_ai.response.text &middot; Chat Completions message object</div>
+                <p>Sentry's OpenAI integration stores the whole message as text, with empty values as the string "None". A <code>before_send_span</code> hook now splits it into text, tool calls and reasoning.</p>
+                <div class="chips"><span class="chip theirs"><i class="ph ph-warning"></i>In Sentry</span><span class="chip ok"><i class="ph ph-check"></i>Resolved</span></div>
+              </div>
+              <div class="res"><span class="mono">None</span><span class="arrow"><i class="ph ph-arrow-right"></i></span> clean transcript
+                <small>Tool calls and reasoning get their own fields.</small></div>
+              <div class="rel"><span class="chip">tracing hook</span></div>
+            </article>
+
+            <article class="iss">
+              <div>
+                <h3><span class="lvl" title="error"></span>My Sentry-docs fix broke search on Stripe <span class="id">Problem 7</span></h3>
+                <div class="cul">search_docs(platform: "node") &middot; output: []</div>
+                <p>The platform filter from v3 assumed Sentry's URL layout. On Stripe, all 5 searches that used it came back empty. Now it retries without the filter and says so.</p>
+                <div class="chips"><span class="chip mine"><i class="ph ph-user"></i>In my code</span><span class="chip ok"><i class="ph ph-check"></i>Resolved</span></div>
+              </div>
+              <div class="res"><span class="mono">6</span><span class="arrow"><i class="ph ph-arrow-right"></i></span><span class="mono">0</span> empty searches
+                <small>Stripe's other numbers did not move. The reason became Problem 8.</small></div>
+              <div class="rel"><a class="rellink" href="#results">v6</a></div>
+            </article>
+
+            <article class="iss">
+              <div>
+                <h3><span class="lvl w" title="warning"></span>Stripe's llms.txt leaves out pages the agent needs <span class="id">Problem 8</span></h3>
+                <div class="cul">judge: "docs unavailable" &middot; api/idempotent_requests not in llms.txt</div>
+                <p>The answer grader caught this one, not Sentry. In v6, all 3 answers about idempotency keys said the docs don't cover them. The page is in Stripe's sitemap.xml (5,313 URLs) but not its llms.txt (485 pages). v7 adds the missing sitemap pages, and keeps the hand-picked pages in the top 5 search places so they aren't crowded out.</p>
+                <div class="chips"><span class="chip"><i class="ph ph-books"></i>In Stripe's docs index</span><span class="chip ok"><i class="ph ph-check"></i>Resolved</span></div>
+              </div>
+              <div class="res"><span class="mono">20.6 s</span><span class="arrow"><i class="ph ph-arrow-right"></i></span><span class="mono">13.5 s</span> per turn
+                <small>Stripe graded complete 4.27 to 4.87. Index 485 to 3,743 pages.</small></div>
+              <div class="rel"><a class="rellink" href="#stripe-v7">v7</a></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- results table -->
+        <section id="results">
+          <h2 class="sec-h"><i class="ph ph-caret-down"></i>Results by release</h2>
+          <p class="sec-sub">Sentry docs, the same 20 conversations (60 turns) every time. Each column is one Sentry release.</p>
+          <div class="panel">
+            <div class="widget-h">Agent turns by release <span>true cost uses DeepSeek's paid-twin rates</span></div>
+            <div class="tscroll">
+            <table class="res">
+              <thead><tr>
+                <th>release</th>
+                <th><a href="#">v1</a></th><th><a href="#">v2</a></th><th><a href="#">v3</a></th><th><a href="#">v4</a></th><th><a href="#">v5</a></th><th><a href="#">v6</a></th>
+              </tr></thead>
+              <tbody>
+                <tr class="what"><td>what changed</td><td>start</td><td>cache fix (Sentry)</td><td>full index, tool fix</td><td>stop rule</td><td>thinking off</td><td>search fallback</td></tr>
+                <tr><td>time per turn, average</td><td class="bad">27.3 s</td><td>28.7 s</td><td>26.0 s</td><td>26.2 s</td><td class="good">17.3 s</td><td class="good">17.0 s</td></tr>
+                <tr><td>time per turn, p95</td><td class="bad">60.0 s</td><td>52.0 s</td><td>52.6 s</td><td>54.5 s</td><td class="good">30.3 s</td><td class="good">30.5 s</td></tr>
+                <tr><td>tool calls per turn</td><td class="bad">4.3</td><td>4.2</td><td>3.8</td><td>2.9</td><td>2.3</td><td class="good">2.3</td></tr>
+                <tr><td>input tokens per turn</td><td class="bad">42.7k</td><td>40.2k</td><td>35.7k</td><td>22.0k</td><td class="good">15.9k</td><td>16.7k</td></tr>
+                <tr><td>empty answers</td><td class="bad">4</td><td>3</td><td>3</td><td class="good">0</td><td class="good">0</td><td class="good">0</td></tr>
+                <tr><td>true cost, 20 conversations</td><td>$0.055</td><td>$0.050</td><td>$0.049</td><td>$0.037</td><td>$0.029</td><td>$0.031</td></tr>
+                <tr class="hl"><td><b>cost shown in Sentry</b></td><td class="bad">$0.205</td><td>$0.048</td><td>$0.049</td><td>$0.033</td><td>$0.026</td><td>$0.031</td></tr>
+                <tr><td>graded correct (1 to 5)</td><td>4.32</td><td class="dash">&ndash;</td><td class="dash">&ndash;</td><td>4.65</td><td>4.60</td><td>4.53</td></tr>
+                <tr><td>graded complete (1 to 5)</td><td>4.72</td><td class="dash">&ndash;</td><td class="dash">&ndash;</td><td>4.90</td><td>4.88</td><td>4.77</td></tr>
+              </tbody>
+            </table>
+            </div>
+          </div>
+          <p class="note" style="margin-top:14px;border:0;padding:0">v7 only changes Stripe's index, so it has no column here. The same fixes on the other sites, nothing tuned for them: time per turn Supabase 25.2 to 14.4 s and Cloudflare 27.9 to 14.7 s (v1 to v5). Graded correct: Supabase 4.67 to 5.00, Cloudflare 4.73 to 4.87. The grader is the same model, so I only use it to compare versions with each other.</p>
+
+          <div class="panel" id="stripe-v7" style="margin-top:18px">
+            <div class="widget-h">Stripe docs, 15 turns per release <span>one run each</span></div>
+            <div class="tscroll">
+            <table class="res">
+              <thead><tr><th>release</th><th><a href="#">v1</a></th><th><a href="#">v5</a></th><th><a href="#">v6</a></th><th><a href="#">v7</a></th></tr></thead>
+              <tbody>
+                <tr class="what"><td>what changed</td><td>start</td><td>thinking off</td><td>search fallback</td><td>sitemap pages</td></tr>
+                <tr><td>time per turn, average</td><td class="bad">38.5 s</td><td>17.6 s</td><td>20.6 s</td><td class="good">13.5 s</td></tr>
+                <tr><td>time per turn, p95</td><td class="bad">68.7 s</td><td>32.1 s</td><td>31.7 s</td><td class="good">21.7 s</td></tr>
+                <tr><td>input tokens per turn</td><td class="bad">60.6k</td><td class="good">24.8k</td><td>33.2k</td><td>26.1k</td></tr>
+                <tr><td>empty searches</td><td>1</td><td class="bad">6</td><td class="good">0</td><td class="good">0</td></tr>
+                <tr><td>true cost, 5 conversations</td><td>$0.0214</td><td class="good">$0.0084</td><td>$0.0103</td><td>$0.0086</td></tr>
+                <tr><td>graded correct (1 to 5)</td><td>4.53</td><td>4.80</td><td>4.60</td><td>4.67</td></tr>
+                <tr><td>graded complete (1 to 5)</td><td>5.00</td><td>5.00</td><td class="bad">4.27</td><td>4.87</td></tr>
+              </tbody>
+            </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- waterfall -->
+        <section id="trace">
+          <h2 class="sec-h"><i class="ph ph-caret-down"></i>One agent turn, as a trace</h2>
+          <p class="sec-sub">A real v1 turn from the Sentry docs benchmark: "I use <code>@anthropic-ai/sdk</code> in Node. What do I need for Sentry to trace the Claude calls?" The agent ran 8 model calls and 15 tool calls, then ran out of steps. Trimmed from 40 spans.</p>
+
+          <div class="panel wf">
+            <div class="wf-top">
+              <span class="t"><span class="pyi" aria-hidden="true"></span>invoke_agent Docs Agent</span>
+              <span class="m"><span>Root duration <b>39.97s</b></span><span>Spans <b>40</b></span><span>Release <b>v1</b></span></span>
+            </div>
+            <div role="presentation">
+              <div class="wf-axis"><span></span><div class="ticks"><span>0.00ms</span><span style="left:25%">10.00s</span><span style="left:50%">20.00s</span><span style="left:75%">30.00s</span></div></div>
+
+              <div class="wf-row"><div class="wf-name d0" style="--d:0"><span class="pyi"></span><span class="cnt">23</span><span class="tx"><b>gen_ai.invoke_agent</b> <span class="dsc">&mdash; Docs Agent</span></span></div>
+                <div class="wf-track"><div class="bar" style="left:0;width:100%"></div><span class="lab in" style="left:100%">39.97s</span></div></div>
+
+              <div class="wf-row"><div class="wf-name" style="--d:1"><span class="stem"></span><span class="pyi"></span><span class="tx"><b>gen_ai.chat</b> <span class="dsc">&mdash; chat deepseek-v4.1-flash</span></span></div>
+                <div class="wf-track"><div class="bar" style="left:0;width:13.7%"></div><span class="lab" style="left:13.7%">5.49s</span></div></div>
+
+              <div class="wf-row"><div class="wf-name" style="--d:2"><span class="stem"></span><span class="pyi"></span><span class="tx"><b>http.client</b> <span class="dsc">&mdash; POST api.tokenrouter.com/v1/chat/&hellip;</span></span></div>
+                <div class="wf-track"><div class="bar c" style="left:0;width:13.7%"></div><span class="lab" style="left:13.7%">5.48s</span></div></div>
+
+              <div class="wf-row"><div class="wf-name" style="--d:1"><span class="stem"></span><span class="pyi"></span><span class="tx"><b>gen_ai.execute_tool</b> <span class="dsc">&mdash; search_docs</span></span></div>
+                <div class="wf-track"><div class="bar t" style="left:13.7%;width:.3%"></div><span class="lab" style="left:14%">4.60ms</span></div></div>
+
+              <div class="wf-row"><div class="wf-name" style="--d:1"><span class="stem"></span><span class="pyi"></span><span class="tx"><b>gen_ai.execute_tool</b> <span class="dsc">&mdash; search_docs</span></span></div>
+                <div class="wf-track"><div class="bar t" style="left:13.7%;width:.3%"></div><span class="lab" style="left:14%">3.30ms</span></div></div>
+
+              <div class="wf-row"><div class="wf-name" style="--d:1"><span class="stem"></span><span class="pyi"></span><span class="tx"><b>gen_ai.chat</b> <span class="dsc">&mdash; chat deepseek-v4.1-flash</span></span></div>
+                <div class="wf-track"><div class="bar" style="left:13.7%;width:13.7%"></div><span class="lab" style="left:27.4%">5.49s</span></div></div>
+
+              <div class="wf-more"><i class="ph ph-dots-three-outline"></i>3 more model calls and 10 more tool calls hidden</div>
+
+              <div class="wf-row"><div class="wf-name" style="--d:1"><span class="stem"></span><span class="pyi"></span><span class="tx"><b>gen_ai.chat</b> <span class="dsc">&mdash; chat deepseek-v4.1-flash</span></span></div>
+                <div class="wf-track"><div class="bar" style="left:61.5%;width:17.6%"></div><span class="lab" style="left:79.1%">7.03s</span></div></div>
+
+              <div class="wf-row"><div class="wf-name" style="--d:1"><span class="stem"></span><span class="pyi"></span><span class="tx"><b>gen_ai.chat</b> <span class="dsc">&mdash; chat deepseek-v4.1-flash</span></span></div>
+                <div class="wf-track"><div class="bar" style="left:79.1%;width:10.8%"></div><span class="lab left" style="left:79.1%">4.32s</span></div></div>
+
+              <div class="wf-row"><div class="wf-name" style="--d:1"><span class="stem"></span><span class="pyi"></span><span class="tx"><b>gen_ai.execute_tool</b> <span class="dsc">&mdash; read_doc</span></span><span class="st-err">404</span></div>
+                <div class="wf-track"><div class="bar t" style="left:89.8%;width:1%"></div><span class="lab left" style="left:89.8%">405.58ms</span></div></div>
+
+              <div class="wf-row"><div class="wf-name" style="--d:1"><span class="stem"></span><span class="pyi"></span><span class="tx"><b>gen_ai.execute_tool</b> <span class="dsc">&mdash; read_doc</span></span><span class="st-err">404</span></div>
+                <div class="wf-track"><div class="bar t" style="left:90.8%;width:.7%"></div><span class="lab left" style="left:90.8%">268.68ms</span></div></div>
+
+              <div class="wf-row"><div class="wf-name" style="--d:1"><span class="stem"></span><span class="pyi"></span><span class="tx"><b>gen_ai.chat</b> <span class="dsc">&mdash; chat deepseek-v4.1-flash</span></span></div>
+                <div class="wf-track"><div class="bar" style="left:91.6%;width:7.1%"></div><span class="lab left" style="left:91.6%">2.85s</span></div></div>
+
+              <div class="wf-row"><div class="wf-name" style="--d:1"><span class="stem"></span><span class="pyi"></span><span class="tx"><b>gen_ai.execute_tool</b> <span class="dsc">&mdash; read_doc</span></span><span class="st-err">404</span></div>
+                <div class="wf-track"><div class="bar t" style="left:98.7%;width:1.3%"></div><span class="lab left" style="left:98.7%">530.80ms</span></div></div>
+            </div>
+            <div class="wf-legend">
+              <span><i class="sw" style="background:var(--pink)"></i>gen_ai span (agent, model call, tool call)</span>
+              <span><i class="sw" style="background:var(--coral)"></i>http.client</span>
+              <span><span class="st-err">404</span>failed tool call (red in the Sentry transcript)</span>
+            </div>
+          </div>
+
+          <div class="panel spans">
+            <table>
+              <thead><tr><th>Span</th><th>Where it comes from</th><th>What it records</th></tr></thead>
+              <tbody>
+                <tr><td><code>gen_ai.invoke_agent</code></td><td>my code, one new trace per user turn</td><td>conversation ID, the question, the final answer, steps, tool_calls, outcome</td></tr>
+                <tr><td><code>gen_ai.chat</code></td><td>Sentry's OpenAI integration, automatic</td><td>model, tokens, latency, input and output messages</td></tr>
+                <tr><td><code>gen_ai.execute_tool</code></td><td>my code</td><td>tool name, input, output, and an error status when a tool fails</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- real screenshots -->
+        <section id="shots">
+          <h2 class="sec-h"><i class="ph ph-caret-down"></i>From the real Sentry UI</h2>
+          <p class="sec-sub">Screenshots from my own Sentry project, not mockups.</p>
+          <div class="figs">
+            <figure>
+              <div class="frame"><div class="bar"><i></i><i></i><i></i>&nbsp;v1 span, attributes</div><div class="zoom"><img src="img/11-f1-span-v1-no-cache.png" alt="A v1 model-call span in Sentry with no cached-token field" loading="lazy"></div></div>
+              <figcaption><b>v1:</b> no cache field at all.</figcaption>
+            </figure>
+            <figure>
+              <div class="frame"><div class="bar"><i></i><i></i><i></i>&nbsp;v2 span, attributes</div><div class="zoom"><img src="img/12-f1-span-v2-cache.png" alt="The same span in v2 showing cache_read.input_tokens 26,624" loading="lazy"></div></div>
+              <figcaption><b>v2:</b> <code>cache_read.input_tokens = 26,624</code>.</figcaption>
+            </figure>
+            <figure class="wide">
+              <div class="frame crop"><div class="bar"><i></i><i></i><i></i>&nbsp;Issues / TRACE-AGENT-3</div><img src="img/30-f3-no-answer-issue.png" alt="Sentry issue: Sentry Docs Agent returned no answer" loading="lazy"></div>
+              <figcaption><b>Issue:</b> a turn with no answer is now an error Sentry can see.</figcaption>
+            </figure>
+            <figure class="wide">
+              <div class="frame crop"><div class="bar"><i></i><i></i><i></i>&nbsp;Dashboards / Docs Agent</div><img src="img/40-dashboard-v1-v6.png" alt="Sentry dashboard Docs Agent: v1 to v6, comparing releases" loading="lazy"></div>
+              <figcaption><b>Dashboard:</b> every release of the Sentry docs agent side by side: model calls, cached tokens, cost, turn time and tool calls.</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section id="links-main">
+          <h2 class="sec-h"><i class="ph ph-caret-down"></i>What I would tell someone tracing their own agent</h2>
+          <ol style="margin:0;padding-left:22px;max-width:68ch;display:grid;gap:8px">
+            <li>Check your token and cost numbers against the provider's raw response at least once. If you are not on OpenAI itself, your cache numbers may be missing.</li>
+            <li>"Every span is green" does not mean the user got an answer. Make "no answer" an error your tracing can see.</li>
+            <li>Give each version its own release, and keep a fixed set of test conversations. Then every fix is a before and after you can show.</li>
+          </ol>
+        </section>
+      </div>
+
+      <!-- right column -->
+      <aside class="col-side" id="links">
+        <div class="side-blk">
+          <p class="seen"><b>First seen</b> in release <a href="#results">v1</a><small>Problems 1 to 8 appeared across v1 to v6</small></p>
+          <p class="seen" style="margin:0"><b>Last release</b> <a href="#stripe-v7">v7</a><small>Stripe docs index</small></p>
+        </div>
+
+        <div class="side-blk">
+          <h4><i class="ph ph-link"></i>Links</h4>
+          <a class="linkcard" href="https://github.com/Sarcastic-Soul/sentry-docs-agent"><i class="ph ph-github-logo"></i><span><b>Source code</b><small>github.com/Sarcastic-Soul/sentry-docs-agent</small></span></a>
+          <a class="linkcard" href="#"><i class="ph ph-article"></i><span><b>The DEV post</b><small>Sentry Agent Tracing Challenge</small></span></a>
+        </div>
+
+        <div class="side-blk">
+          <h4><i class="ph ph-package"></i>Releases</h4>
+          <ul class="rel-list">
+            <li><a href="#results">v1</a><span>start</span></li>
+            <li><a href="#results">v2</a><span>cache fix for Sentry</span></li>
+            <li><a href="#results">v3</a><span>full docs index, tool fix</span></li>
+            <li><a href="#results">v4</a><span>stop rule for the agent loop</span></li>
+            <li><a href="#results">v5</a><span>thinking off</span></li>
+            <li><a href="#results">v6</a><span>search fallback</span></li>
+            <li><a href="#stripe-v7">v7</a><span>Stripe sitemap pages</span></li>
+          </ul>
+        </div>
+
+        <div class="side-blk">
+          <h4><i class="ph ph-tag"></i>Tags</h4>
+          <dl class="tagk">
+            <dt>sdk</dt><dd>sentry-sdk 3.1 (Python)</dd>
+            <dt>model</dt><dd>DeepSeek v4.1 Flash</dd>
+            <dt>gateway</dt><dd>TokenRouter</dd>
+            <dt>sites</dt><dd>Sentry, Stripe, Supabase, Cloudflare</dd>
+            <dt>challenge</dt><dd>Sentry Agent Tracing on DEV</dd>
+          </dl>
+        </div>
+      </aside>
+    </div>
+
+    <footer>Docs Agent is a hackathon entry for the Sentry Agent Tracing Challenge on DEV. Styled after the Sentry app and docs. Not made by or endorsed by Sentry.</footer>
+  </main>
+</div>
+
+<script>
+  // highlight the current section in the side nav and the mobile tab strip
+  (function(){
+    var ids=['top','problems','results','trace','shots'];
+    var map={top:'summary',problems:'problems',results:'results',trace:'trace',shots:'shots',links:'links'};
+    var nav=document.querySelectorAll('.subnav a[data-spy]');
+    var tabs=document.querySelectorAll('.tabs a');
+    function set(id){
+      nav.forEach(function(a){a.classList.toggle('on',a.dataset.spy===id)});
+      tabs.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+id)});
+    }
+    function onScroll(){
+      var y=window.scrollY+160,cur='top';
+      ids.forEach(function(id){var el=document.getElementById(id==='top'?'summary':id);if(el&&el.getBoundingClientRect().top+window.scrollY<=y)cur=id==='top'?'summary':id});
+      set(cur==='summary'?'top':cur);
+    }
+    window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+  })();
+</script>
+</body>
+</html>
