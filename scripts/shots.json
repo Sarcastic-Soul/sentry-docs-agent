@@ -9,5 +9,8 @@
   {"name": "30-f3-no-answer-issue", "url": "https://personal-rkx.sentry.io/issues/7897564353/?project=4512594344673280", "wait_ms": 9000, "height": 1400},
   {"name": "80-f8-conv-stripe-v5-clean", "url": "https://personal-rkx.sentry.io/explore/agents/conversations/conv_webhook-verify_661750/?project=4512594344673280", "wait_ms": 9000, "height": 1300},
   {"name": "40-dashboard-v1-v6", "url": "https://personal-rkx.sentry.io/dashboard/11066423/", "wait_ms": 15000, "height": 2200},
-  {"name": "91-f9-conv-stripe-v6-fallback", "url": "https://personal-rkx.sentry.io/explore/agents/conversations/conv_webhook-verify_691a2d/?project=4512594344673280", "wait_ms": 9000, "height": 1300}
+  {"name": "91-f9-conv-stripe-v6-fallback", "url": "https://personal-rkx.sentry.io/explore/agents/conversations/conv_webhook-verify_691a2d/?project=4512594344673280", "wait_ms": 9000, "height": 1300},
+  {"name": "02-ai-agents-overview", "url": "https://personal-rkx.sentry.io/dashboard/11066172/?project=4512594344673280", "wait_ms": 15000, "height": 1700, "actions": [{"click": "role=button[name='Cancel']"}]},
+  {"name": "03-ai-agents-models", "url": "https://personal-rkx.sentry.io/dashboard/11066167/?project=4512594344673280", "wait_ms": 15000, "height": 1700, "actions": [{"click": "role=button[name='Cancel']"}]},
+  {"name": "04-ai-agents-tools", "url": "https://personal-rkx.sentry.io/dashboard/11066168/?project=4512594344673280", "wait_ms": 15000, "height": 1700, "actions": [{"click": "role=button[name='Cancel']"}]}
 ]
