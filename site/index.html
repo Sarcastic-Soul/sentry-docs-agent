@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Docs Agent: I traced it with Sentry, and Sentry got my bill wrong by 3.7x</title>
+<title>Docs Agent: I traced it with Sentry, and it showed my bill 3.8x too high</title>
 <meta name="description" content="A Python docs agent traced with Sentry Agent Tracing. Eight problems found in the traces, each fixed as a Sentry release.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -385,7 +385,7 @@
         <!-- header: issue-details style -->
         <div class="head">
           <div>
-            <h1>Sentry showed my bill 3.7x too high</h1>
+            <h1>Sentry showed my bill 3.8x too high</h1>
             <p class="culprit"><span class="mono">invoke_agent Docs Agent</span></p>
           </div>
           <div class="stats" aria-label="Key numbers">
@@ -421,9 +421,9 @@
           <div class="panel tagbars">
             <div class="tb">
               <h3>cost of 20 conversations, release v1</h3>
-              <div class="tb-row"><span class="k">cost Sentry showed</span><div class="track"><div class="fill red" style="width:100%"></div></div><span class="v">$0.205</span></div>
-              <div class="tb-row"><span class="k">true cost</span><div class="track"><div class="fill" style="width:26.7%"></div></div><span class="v">$0.055</span></div>
-              <div class="tb-row"><span class="k">after the fix, v2</span><div class="track"><div class="fill grey" style="width:23.4%"></div></div><span class="v">$0.048</span></div>
+              <div class="tb-row"><span class="k">cost Sentry showed</span><div class="track"><div class="fill red" style="width:100%"></div></div><span class="v">$0.209</span></div>
+              <div class="tb-row"><span class="k">true cost</span><div class="track"><div class="fill" style="width:26.1%"></div></div><span class="v">$0.055</span></div>
+              <div class="tb-row"><span class="k">after the fix, v2</span><div class="track"><div class="fill grey" style="width:24.1%"></div></div><span class="v">$0.050</span></div>
             </div>
             <div class="tb">
               <h3>share of input tokens served from cache</h3>
@@ -460,12 +460,12 @@
 
             <article class="iss">
               <div>
-                <h3><span class="lvl" title="error"></span>Cache hit rate shows 0%, so cost is 3.7x too high <span class="id">Problem 1</span></h3>
+                <h3><span class="lvl" title="error"></span>Cache hit rate shows 0%, so cost is 3.8x too high <span class="id">Problem 1</span></h3>
                 <div class="cul">sentry_sdk OpenAI integration &middot; usage.prompt_cache_hit_tokens</div>
                 <p>DeepSeek caches repeated prompt prefixes. Sentry did not read that field, and my cost alert fired on the wrong number.</p>
                 <div class="chips"><span class="chip theirs"><i class="ph ph-warning"></i>In Sentry</span><span class="chip ok"><i class="ph ph-check"></i>Resolved</span></div>
               </div>
-              <div class="res"><span class="mono">$0.205</span><span class="arrow"><i class="ph ph-arrow-right"></i></span><span class="mono">$0.048</span>
+              <div class="res"><span class="mono">$0.209</span><span class="arrow"><i class="ph ph-arrow-right"></i></span><span class="mono">$0.050</span>
                 <small>true cost $0.050. Cached share 0% to 83.3%. The alert returned to baseline by itself.</small></div>
               <div class="rel"><a class="rellink" href="#results">v2</a></div>
             </article>
@@ -576,7 +576,7 @@
                 <tr><td>input tokens per turn</td><td class="bad">42.7k</td><td>40.2k</td><td>35.7k</td><td>22.0k</td><td class="good">15.9k</td><td>16.7k</td></tr>
                 <tr><td>empty answers</td><td class="bad">4</td><td>3</td><td>3</td><td class="good">0</td><td class="good">0</td><td class="good">0</td></tr>
                 <tr><td>true cost, 20 conversations</td><td>$0.055</td><td>$0.050</td><td>$0.049</td><td>$0.037</td><td>$0.029</td><td>$0.031</td></tr>
-                <tr class="hl"><td><b>cost shown in Sentry</b></td><td class="bad">$0.205</td><td>$0.048</td><td>$0.049</td><td>$0.033</td><td>$0.026</td><td>$0.031</td></tr>
+                <tr class="hl"><td><b>cost shown in Sentry</b></td><td class="bad">$0.209</td><td>$0.050</td><td>$0.049</td><td>$0.037</td><td>$0.029</td><td>$0.031</td></tr>
                 <tr><td>graded correct (1 to 5)</td><td>4.32</td><td class="dash">&ndash;</td><td class="dash">&ndash;</td><td>4.65</td><td>4.60</td><td>4.53</td></tr>
                 <tr><td>graded complete (1 to 5)</td><td>4.72</td><td class="dash">&ndash;</td><td class="dash">&ndash;</td><td>4.90</td><td>4.88</td><td>4.77</td></tr>
               </tbody>
