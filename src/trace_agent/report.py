@@ -115,7 +115,7 @@ def sentry_stats(release: str, agent: str) -> dict[str, Any] | None:
 def latest_runs() -> list[Path]:
     """Latest run file per runs/<site>/<release>/ folder."""
     out = []
-    for d in sorted({f.parent for f in RUNS_DIR.rglob("*.jsonl")}):
+    for d in sorted({f.parent for f in RUNS_DIR.rglob("*.jsonl") if "judged" not in f.parts}):
         out.append(max(d.glob("*.jsonl")))
     return out
 
