@@ -54,6 +54,14 @@ class Site:
     md_suffix: bool = False  # pages can be fetched as Markdown by appending ".md"
     query_example: str = "getting started"
     full_index_extra: str | None = None  # extra index builder used in "full" mode (v3)
+    # v7: sitemap.xml whose pages are added in "sitemap" mode when the published index skips them
+    sitemap_xml: str | None = None
+    sitemap_skip: tuple[
+        str, ...
+    ] = ()  # first path segments to leave out (e.g. changelog entries)
+    sitemap_page_suffix: str = (
+        ""  # appended to sitemap URLs so they read as Markdown, e.g. ".md"
+    )
 
     @property
     def base(self) -> str:
@@ -76,6 +84,10 @@ SITES: dict[str, Site] = {
         "docs.stripe.com",
         ("https://docs.stripe.com/llms.txt",),
         query_example="payment intents webhooks",
+        # llms.txt is a curated 485 pages; sitemap.xml has 5,313 (e.g. api/idempotent_requests)
+        sitemap_xml="https://docs.stripe.com/sitemap.xml",
+        sitemap_skip=("changelog",),
+        sitemap_page_suffix=".md",
     ),
     "supabase": Site(
         "supabase",
@@ -109,6 +121,7 @@ class Page:
     url: str
     summary: str
     section: str  # parent titles, e.g. "Platforms > Python > Agent Tracing"
+    from_sitemap: bool = False  # v7: only in sitemap.xml, not in the published index
 
 
 def _fetch(url: str) -> str:
@@ -152,11 +165,12 @@ class DocsSource:
     site: Site
     # "basic": the site's published index only (what v1/v2 shipped with).
     # "full": plus site-specific extras for pages the published index leaves out (v3).
+    # "sitemap": "full" plus pages from the site's sitemap.xml that are still missing (v7).
     index_mode: str = "basic"
     cache_dir: Path = field(init=False)
 
     def __post_init__(self) -> None:
-        if self.index_mode not in ("basic", "full"):
+        if self.index_mode not in ("basic", "full", "sitemap"):
             raise ValueError(self.index_mode)
         self.cache_dir = CACHE_ROOT / self.site.host
 
@@ -203,10 +217,12 @@ class DocsSource:
     @cached_property
     def index(self) -> tuple[list[Page], list[Counter[str]], dict[str, float]]:
         pages = self.pages_basic()
-        if self.index_mode == "full" and self.site.full_index_extra:
+        if self.index_mode in ("full", "sitemap") and self.site.full_index_extra:
             pages.extend(
                 _EXTRA[self.site.full_index_extra](self, {p.url for p in pages})
             )
+        if self.index_mode == "sitemap" and self.site.sitemap_xml:
+            pages.extend(_sitemap_pages(self, {normalize_url(p.url) for p in pages}))
 
         docs = [
             Counter(_tokens(f"{p.title} {p.title} {p.section} {p.summary} {p.url}"))
@@ -264,6 +280,8 @@ class DocsSource:
             if score:
                 scored.append((score, page))
         scored.sort(key=lambda x: -x[0])
+        if self.index_mode == "sitemap":
+            scored = _curated_first(scored, limit)
         return [
             {"title": p.title, "url": p.url, "section": p.section, "summary": p.summary}
             for _, p in scored[:limit]
@@ -274,7 +292,7 @@ class DocsSource:
         if not url.startswith(self.site.base):
             raise ValueError(f"only {self.site.base} pages can be read")
         # v1/v2 also turned llms.txt into llms.txt.md (404). Fixed in the v3 tools.
-        txt_ok = self.index_mode == "full" and url.endswith(".txt")
+        txt_ok = self.index_mode in ("full", "sitemap") and url.endswith(".txt")
         if self.site.md_suffix and not url.endswith(".md") and not txt_ok:
             url = url.rstrip("/") + ".md"
         text = self.cached(url)
@@ -347,3 +365,58 @@ def _nested_llms(src: DocsSource, known: set[str]) -> list[Page]:
 
 
 _EXTRA = {"sentry_guides": _sentry_guides, "nested_llms": _nested_llms}
+
+
+# ---------- sitemap pages (v7) ----------
+
+_LOC = re.compile(r"<loc>\s*([^<\s]+)\s*</loc>")
+
+
+def _title_from_slug(slug: str) -> str:
+    words = re.sub(r"[-_]+", " ", slug).strip()
+    return words[:1].upper() + words[1:]
+
+
+def _sitemap_pages(src: DocsSource, known: set[str]) -> list[Page]:
+    """Pages in the site's sitemap.xml that the published index (llms.txt) leaves out. The sitemap
+    has URLs only, so title and section come from the URL path (api/idempotent_requests ->
+    "Idempotent requests", section "Api")."""
+    site = src.site
+    assert site.sitemap_xml
+    out: list[Page] = []
+    for loc in _LOC.findall(src.cached(site.sitemap_xml)):
+        parsed = urllib.parse.urlparse(html.unescape(loc))
+        if parsed.netloc != site.host or parsed.query:
+            continue
+        parts = [p for p in parsed.path.strip("/").split("/") if p]
+        if not parts or parts[0] in site.sitemap_skip:
+            continue
+        url = f"{site.base}{'/'.join(parts)}"
+        if normalize_url(url) in known:
+            continue
+        known.add(normalize_url(url))
+        out.append(
+            Page(
+                _title_from_slug(parts[-1]),
+                url + site.sitemap_page_suffix,
+                "",
+                " > ".join(_title_from_slug(p) for p in parts[:-1]),
+                from_sitemap=True,
+            )
+        )
+    return out
+
+
+SITEMAP_SLOTS = 3
+
+
+def _curated_first(
+    scored: list[tuple[float, Page]], limit: int
+) -> list[tuple[float, Page]]:
+    """Sitemap pages have URL-only titles and would crowd out the curated pages (on Stripe's own
+    past queries, 304 of 442 curated top-8 results). Keep the best curated pages first and give
+    sitemap pages at most SITEMAP_SLOTS places, unless there are too few curated matches."""
+    curated = [x for x in scored if not x[1].from_sitemap]
+    extra = [x for x in scored if x[1].from_sitemap]
+    n_extra = max(SITEMAP_SLOTS, limit - len(curated))
+    return (curated[: limit - min(n_extra, len(extra))] + extra[:n_extra])[:limit]

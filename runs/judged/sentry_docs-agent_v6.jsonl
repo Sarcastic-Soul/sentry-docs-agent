@@ -1,0 +1,60 @@
+{"conversation_id": "conv_py-agent-tracing_7a9047", "question": "How do I set up Sentry agent tracing for a Python app that calls the OpenAI SDK?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_py-agent-tracing_7a9047", "question": "Prompts are recorded by default? How do I turn that off?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_py-agent-tracing_7a9047", "question": "How do I group several turns of a chat into one conversation in Sentry?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_node-anthropic_d42c7d", "question": "I use @anthropic-ai/sdk in Node. What do I need for Sentry to trace the Claude calls?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_node-anthropic_d42c7d", "question": "Why must Sentry be loaded with --import before my app?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_node-anthropic_d42c7d", "question": "Which minimum @sentry/node version supports this out of the box?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_custom-costs_0f378c", "question": "My model isn't in models.dev, so Sentry shows $0 cost. How do I send my own costs?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_custom-costs_0f378c", "question": "Do cached tokens count inside input_tokens or separately?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_custom-costs_0f378c", "question": "What happens if I send cache_read tokens larger than input_tokens?", "correct": 4, "complete": 5, "problem": "The negative-cost formula and troubleshooting quote aren't in the provided pages, though the subset guidance supports the conclusion."}
+{"conversation_id": "conv_manual-spans_0f0a41", "question": "I have a hand-written agent loop. Which spans should I create manually for Sentry agent tracing?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_manual-spans_0f0a41", "question": "What are the required attributes on a chat span?", "correct": 4, "complete": 5, "problem": "It overstates gen_ai.response.model as required; the provided docs only show it being set after the response, not as a MUST attribute."}
+{"conversation_id": "conv_manual-spans_0f0a41", "question": "How should I mark a failed tool call so it shows in the Tool Errors widget?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_releases_c6a9f8", "question": "How do I tell Sentry which release my Python app is running?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_releases_c6a9f8", "question": "How can I associate commits with a release from the CLI?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_releases_c6a9f8", "question": "What does finalizing a release do?", "correct": 3, "complete": 2, "problem": "It does not explain what finalizing a release does and includes an unsupported 'permanently hides' claim about archiving."}
+{"conversation_id": "conv_metric-alerts_62ed99", "question": "How do I create a metric alert on p95 latency for my project?", "correct": 4, "complete": 2, "problem": "Accurate about the missing UI docs, but it doesn't provide concrete creation steps and cites an API endpoint not in the provided pages."}
+{"conversation_id": "conv_metric-alerts_62ed99", "question": "Can I alert on a custom span attribute?", "correct": 4, "complete": 4, "problem": "It is cautious and useful, but some alert-filter details are not supported by the provided docs."}
+{"conversation_id": "conv_metric-alerts_62ed99", "question": "How do I get alert notifications in Slack?", "correct": 4, "complete": 5, "problem": "Troubleshooting details about rate limits and channel IDs are not in the provided documentation."}
+{"conversation_id": "conv_logs-python_2f695a", "question": "How do I send Python logging output to Sentry Logs?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_logs-python_2f695a", "question": "Can I drop noisy logs before they're sent?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_logs-python_2f695a", "question": "How are logs linked to traces?", "correct": 4, "complete": 4, "problem": "Mostly accurate, but it includes an unsupported API endpoint claim and slightly overstates that every log carries a trace_id."}
+{"conversation_id": "conv_sampling_702e83", "question": "What trace sample rate should I use in production?", "correct": 4, "complete": 5, "problem": "It overstates using tracesSampler instead of tracesSampleRate, while the docs recommend uniform sample rate as the default."}
+{"conversation_id": "conv_sampling_702e83", "question": "How do I sample some routes more than others in Python?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_sampling_702e83", "question": "Does sampling affect error events too?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_mcp-server_37c54b", "question": "How do I monitor an MCP server written in Python with Sentry?", "correct": 4, "complete": 5, "problem": "Includes unsupported requirements and prior-SDK option details not found in the provided docs."}
+{"conversation_id": "conv_mcp-server_37c54b", "question": "What spans does the MCP integration create?", "correct": 2, "complete": 4, "problem": "The docs only mention execution spans and collected data; the specific span names, op, and attribute names are unsupported."}
+{"conversation_id": "conv_mcp-server_37c54b", "question": "Can I see which MCP tool calls fail most?", "correct": 3, "complete": 3, "problem": "Uses gen_ai.tool.name instead of mcp.tool.name and overlooks the documented MCP Dashboards page."}
+{"conversation_id": "conv_conversations-view_f01c4a", "question": "What is the Conversations view in Sentry's AI agents product?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_conversations-view_f01c4a", "question": "Why does my conversation have no title?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_conversations-view_f01c4a", "question": "What should I use as a conversation ID?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_nextjs-sourcemaps_ee8796", "question": "My Next.js production errors have minified stack traces. How do I fix that?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_nextjs-sourcemaps_ee8796", "question": "Where do I put the Sentry auth token for the upload, and should I commit it?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_nextjs-sourcemaps_ee8796", "question": "How can I check that a source map is linked to my JS file?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_crons_58daee", "question": "How do I monitor a Celery beat scheduled task with Sentry?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_crons_58daee", "question": "What happens if a job doesn't check in on time?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_crons_58daee", "question": "Can I wrap a plain shell cron job too?", "correct": 3, "complete": 4, "problem": "It incorrectly says a monitor must be created first for HTTP, though the docs allow creating/updating a monitor via check-in, and it conflates a missing final check-in with a missed check-in rather than a timeout/failure."}
+{"conversation_id": "conv_pii-scrubbing_c41960", "question": "How do I stop Sentry from collecting user IP addresses?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_pii-scrubbing_c41960", "question": "How can I scrub a custom field like 'ssn' from events on the server side?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_pii-scrubbing_c41960", "question": "What's the difference between before_send and server-side data scrubbing?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_langgraph_1b2657", "question": "Does Sentry support LangGraph agents in Python?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_langgraph_1b2657", "question": "Will it show handoffs between agents?", "correct": 3, "complete": 4, "problem": "It infers LangGraph nodes/edges are captured as spans and visible as handoffs, which the docs do not state."}
+{"conversation_id": "conv_langgraph_1b2657", "question": "How do I name my agents so they don't show up as unnamed?", "correct": 4, "complete": 5, "problem": "Manual instrumentation example sets gen_ai.agent.name after span start and omits the required gen_ai.operation.name attribute."}
+{"conversation_id": "conv_dashboards_74f07a", "question": "What widgets are on the AI Agents dashboard?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_dashboards_74f07a", "question": "Where do I see token usage by model?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_dashboards_74f07a", "question": "Can I build my own dashboard widget for cost per conversation?", "correct": 4, "complete": 5, "problem": "Some widget configuration specifics, like span.op filtering and conversation grouping, are not documented."}
+{"conversation_id": "conv_seer_2b9986", "question": "What is Seer in Sentry?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_seer_2b9986", "question": "How do I get a root cause analysis for an issue?", "correct": 4, "complete": 5, "problem": "The automatic-run details (Enterprise-only, 10+ events, fixability score, Automation Steps) are not supported by the cited documentation."}
+{"conversation_id": "conv_seer_2b9986", "question": "Can Seer open a pull request with a fix?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_uptime_86da71", "question": "How do I set up uptime monitoring for my API endpoint?", "correct": 4, "complete": 5, "problem": "The claim that uptime.request spans are free and don't count against span quota isn't supported by the provided docs."}
+{"conversation_id": "conv_uptime_86da71", "question": "How often does Sentry check the URL?", "correct": 4, "complete": 5, "problem": "The round-robin/consecutive-region detail is not supported by the provided docs."}
+{"conversation_id": "conv_uptime_86da71", "question": "Will a failed uptime check create an issue?", "correct": 4, "complete": 5, "problem": "Mostly accurate, but the round-robin geographic check and 'Unknown' status details are not supported by the provided docs."}
+{"conversation_id": "conv_django_3af45a", "question": "How do I add Sentry to a Django project?", "correct": 3, "complete": 5, "problem": "Incorrect defaults for DjangoIntegration options (middleware_spans and cache_spans)."}
+{"conversation_id": "conv_django_3af45a", "question": "How do I capture the logged-in user on errors?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_django_3af45a", "question": "Can I trace database queries too?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_sdk-v3-migration_969a29", "question": "What changed in the Sentry Python SDK 3.0?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_sdk-v3-migration_969a29", "question": "Where did stream_gen_ai_spans go?", "correct": 4, "complete": 4, "problem": "Main answer is honest that docs don't mention the option, but includes an unsupported detail about trace_lifecycle warnings and doesn't definitively resolve where it went."}
+{"conversation_id": "conv_sdk-v3-migration_969a29", "question": "How do I create a span with attributes in SDK 3?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_otlp-claude_79b707", "question": "Can I send traces from the Claude Platform to Sentry without code?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_otlp-claude_79b707", "question": "What's the difference between Full content and Metadata only?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_otlp-claude_79b707", "question": "Does it work for Bedrock?", "correct": 5, "complete": 5, "problem": ""}

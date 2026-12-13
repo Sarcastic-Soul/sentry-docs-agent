@@ -92,3 +92,51 @@ def test_v6_platform_filter_falls_back_when_empty(
     assert v6._search_v3("verify webhooks") == [
         {"url": "https://docs.stripe.com/webhooks.md"}
     ]
+
+
+def test_v7_sitemap_pages_added_and_curated_first(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from trace_agent import docs
+
+    monkeypatch.setattr(docs, "CACHE_ROOT", tmp_path)
+    host = tmp_path / "docs.stripe.com"
+    host.mkdir()
+    (host / "llms.txt").write_text(
+        "# Stripe\n"
+        + "".join(
+            f"- [Requests guide {i}](https://docs.stripe.com/guide-{i}.md): requests\n"
+            for i in range(6)
+        )
+    )
+    locs = [
+        "guide-0",  # already in llms.txt: not added twice
+        "api/idempotent_requests",
+        "changelog/2025/requests",  # skipped section
+        *[f"api/requests-{i}" for i in range(5)],
+    ]
+    (host / "sitemap.xml" / "__page__").parent.mkdir(parents=True)
+    (host / "sitemap.xml" / "__page__").write_text(
+        "<urlset>"
+        + "".join(f"<url><loc>https://docs.stripe.com/{p}</loc></url>" for p in locs)
+        + "<url><loc>https://other.example.com/x</loc></url></urlset>"
+    )
+
+    full = DocsSource(SITES["stripe"], index_mode="full")
+    assert len(full.pages()) == 6
+    sm = DocsSource(SITES["stripe"], index_mode="sitemap")
+    extra = [p for p in sm.pages() if p.from_sitemap]
+    assert [p.url for p in extra][:1] == [
+        "https://docs.stripe.com/api/idempotent_requests.md"
+    ]
+    assert len(extra) == 6 and extra[0].title == "Idempotent requests"
+    assert extra[0].section == "Api"
+
+    res = [r["url"] for r in sm.search("requests")]
+    assert len(res) == 8
+    assert sum("/api/" in u for u in res) == 3  # sitemap pages get at most 3 slots
+    assert sm.search("idempotent")[0]["url"].endswith("api/idempotent_requests.md")
+
+    agent = DocsAgent(SITES["stripe"], search_v3=True, sitemap_index=True)
+    assert agent.source.index_mode == "sitemap"
+    assert DocsAgent(SITES["stripe"], sitemap_index=True).source.index_mode == "basic"

@@ -12,6 +12,7 @@ Versions (one Sentry release each; `--version vN` sets the flags and the release
   v4  + --loop-v4      stop rule in the prompt + forced final answer at the step limit
   v5  + --no-thinking  model thinking off (experiment)
   v6  + --search-fallback  platform filter with no matches falls back to an unfiltered search
+  v7  + --sitemap-index    add sitemap.xml pages the site's llms.txt leaves out (Stripe)
 """
 
 from __future__ import annotations
@@ -55,6 +56,14 @@ VERSIONS: dict[str, dict[str, bool]] = {
         "no_thinking": True,
         "search_fallback": True,
     },
+    "v7": {
+        "cache_fix": True,
+        "search_v3": True,
+        "loop_v4": True,
+        "no_thinking": True,
+        "search_fallback": True,
+        "sitemap_index": True,
+    },
 }
 
 
@@ -65,15 +74,17 @@ class DocsAgent:
     loop_v4: bool = False
     no_thinking: bool = False
     search_fallback: bool = False
+    sitemap_index: bool = False
     source: DocsSource = field(init=False)
     checker: DocsSource = field(
         init=False
     )  # full index, used only to check cited links
 
     def __post_init__(self) -> None:
-        self.source = DocsSource(
-            self.site, index_mode="full" if self.search_v3 else "basic"
-        )
+        mode = "basic"
+        if self.search_v3:
+            mode = "sitemap" if self.sitemap_index else "full"
+        self.source = DocsSource(self.site, index_mode=mode)
         self.checker = DocsSource(self.site, index_mode="full")
 
     @property
@@ -250,6 +261,7 @@ def _setup(args: argparse.Namespace) -> tuple[Any, Any, bool, DocsAgent]:
         loop_v4=args.loop_v4,
         no_thinking=args.no_thinking,
         search_fallback=args.search_fallback,
+        sitemap_index=args.sitemap_index,
     )
     return settings, make_client(settings), sending, agent
 
@@ -477,6 +489,11 @@ def main() -> None:
         "--search-fallback",
         action="store_true",
         help="v6: unfiltered search when the platform filter matches nothing",
+    )
+    parser.add_argument(
+        "--sitemap-index",
+        action="store_true",
+        help="v7: add sitemap.xml pages that the site's llms.txt leaves out",
     )
     parser.add_argument(
         "--version",

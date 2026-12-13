@@ -1,17 +1,13 @@
 [
   {"name": "01-agents-overview", "url": "https://personal-rkx.sentry.io/explore/agents/?project=4512594344673280&statsPeriod=24h", "wait_ms": 10000, "height": 1500},
-
   {"name": "10-f1-cost-alert-issue", "url": "https://personal-rkx.sentry.io/issues/7897548546/?project=4512594344673280", "wait_ms": 9000, "height": 1300},
-  {"name": "11-f1-span-v1-no-cache", "url": "https://personal-rkx.sentry.io/explore/traces/trace/e561bd01f4c3408a873d2c94197537ad/?project=4512594344673280&statsPeriod=7d&node=span-984c85143346f656", "wait_ms": 9000, "height": 1100,
-   "actions": [{"click": "role=tab[name='Attributes']"}, {"fill": "input[placeholder='Search']", "text": "usage"}]},
-  {"name": "12-f1-span-v2-cache", "url": "https://personal-rkx.sentry.io/explore/traces/trace/e86efc52759243e593740e0118afcbf4/?project=4512594344673280&statsPeriod=7d&node=span-a5cf2387f2e50d7f", "wait_ms": 9000, "height": 1100,
-   "actions": [{"click": "role=tab[name='Attributes']"}, {"fill": "input[placeholder='Search']", "text": "usage"}]},
-
+  {"name": "11-f1-span-v1-no-cache", "url": "https://personal-rkx.sentry.io/explore/traces/trace/e561bd01f4c3408a873d2c94197537ad/?project=4512594344673280&statsPeriod=7d&node=span-984c85143346f656", "wait_ms": 9000, "height": 1100, "actions": [{"click": "role=tab[name='Attributes']"}, {"fill": "input[placeholder='Search']", "text": "usage"}]},
+  {"name": "12-f1-span-v2-cache", "url": "https://personal-rkx.sentry.io/explore/traces/trace/e86efc52759243e593740e0118afcbf4/?project=4512594344673280&statsPeriod=7d&node=span-a5cf2387f2e50d7f", "wait_ms": 9000, "height": 1100, "actions": [{"click": "role=tab[name='Attributes']"}, {"fill": "input[placeholder='Search']", "text": "usage"}]},
   {"name": "20-f2-conv-v1-node", "url": "https://personal-rkx.sentry.io/explore/agents/conversations/conv_node-anthropic_b3e141/?project=4512594344673280", "wait_ms": 9000, "height": 1800},
   {"name": "21-f2-trace-v1-node", "url": "https://personal-rkx.sentry.io/explore/traces/trace/865ad026171c4affb0bacdfedf23c0fc/?project=4512594344673280&statsPeriod=7d", "wait_ms": 9000, "height": 1400},
   {"name": "22-f2-conv-v3-node", "url": "https://personal-rkx.sentry.io/explore/agents/conversations/conv_node-anthropic_cf4ab9/?project=4512594344673280", "wait_ms": 9000, "height": 1800},
-
   {"name": "30-f3-no-answer-issue", "url": "https://personal-rkx.sentry.io/issues/7897564353/?project=4512594344673280", "wait_ms": 9000, "height": 1400},
-
-  {"name": "80-f8-conv-stripe-v5-clean", "url": "https://personal-rkx.sentry.io/explore/agents/conversations/conv_webhook-verify_661750/?project=4512594344673280", "wait_ms": 9000, "height": 1300}
+  {"name": "80-f8-conv-stripe-v5-clean", "url": "https://personal-rkx.sentry.io/explore/agents/conversations/conv_webhook-verify_661750/?project=4512594344673280", "wait_ms": 9000, "height": 1300},
+  {"name": "40-dashboard-v1-v6", "url": "https://personal-rkx.sentry.io/dashboard/11066423/", "wait_ms": 15000, "height": 2200},
+  {"name": "91-f9-conv-stripe-v6-fallback", "url": "https://personal-rkx.sentry.io/explore/agents/conversations/conv_webhook-verify_691a2d/?project=4512594344673280", "wait_ms": 9000, "height": 1300}
 ]
