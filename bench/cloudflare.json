@@ -1,0 +1,42 @@
+[
+ {
+  "id": "workers-kv",
+  "turns": [
+   "How do I bind a KV namespace to my Worker and read a value?",
+   "How do I create the namespace for local development with wrangler?",
+   "How long until a write is visible everywhere?"
+  ]
+ },
+ {
+  "id": "d1-migrations",
+  "turns": [
+   "How do I create and apply migrations for a D1 database?",
+   "How do I run them against the local database first?",
+   "How do I query D1 from a Worker?"
+  ]
+ },
+ {
+  "id": "durable-object-alarms",
+  "turns": [
+   "How do I schedule work in a Durable Object with alarms?",
+   "What happens if the alarm handler throws?",
+   "Can a Durable Object have more than one alarm?"
+  ]
+ },
+ {
+  "id": "r2-presigned",
+  "turns": [
+   "How do I generate a presigned URL to upload to R2?",
+   "Which S3 SDK settings do I need for R2?",
+   "Can I set CORS on the bucket for browser uploads?"
+  ]
+ },
+ {
+  "id": "workers-ai",
+  "turns": [
+   "How do I call a Workers AI text model from a Worker?",
+   "How do I stream the response back to the client?",
+   "How is Workers AI usage priced?"
+  ]
+ }
+]

@@ -1,0 +1,42 @@
+[
+ {
+  "id": "rls-own-rows",
+  "turns": [
+   "How do I write a row level security policy so users can only read their own rows?",
+   "How do I let them insert rows only for themselves too?",
+   "My policies make queries slow. How do I speed them up?"
+  ]
+ },
+ {
+  "id": "nextjs-ssr-auth",
+  "turns": [
+   "How do I set up Supabase Auth with the Next.js App Router and server-side rendering?",
+   "Why should I use getUser instead of getSession on the server?",
+   "How do I refresh the session in middleware?"
+  ]
+ },
+ {
+  "id": "edge-fn-secrets",
+  "turns": [
+   "How do I use secrets in a Supabase Edge Function?",
+   "How do I set them for local development?",
+   "Which secrets are available by default?"
+  ]
+ },
+ {
+  "id": "storage-signed-urls",
+  "turns": [
+   "How do I give a user temporary access to a private file in Supabase Storage?",
+   "Can I create a signed upload URL too?",
+   "How do I restrict uploads to images under 5 MB?"
+  ]
+ },
+ {
+  "id": "realtime-changes",
+  "turns": [
+   "How do I listen to inserts on a table with Supabase Realtime in JavaScript?",
+   "Do Realtime postgres changes respect row level security?",
+   "How do I filter changes to a single row?"
+  ]
+ }
+]

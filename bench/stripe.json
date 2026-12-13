@@ -1,0 +1,42 @@
+[
+ {
+  "id": "webhook-verify",
+  "turns": [
+   "How do I verify Stripe webhook signatures in a Node.js Express app?",
+   "Why does verification fail when I use express.json() before my webhook route?",
+   "How do I test webhooks locally?"
+  ]
+ },
+ {
+  "id": "idempotency",
+  "turns": [
+   "What are idempotency keys in the Stripe API and when should I use them?",
+   "How long does Stripe keep an idempotency key?",
+   "What happens if I retry with the same key but different parameters?"
+  ]
+ },
+ {
+  "id": "subscription-trial",
+  "turns": [
+   "How do I create a subscription with a 14-day free trial?",
+   "Can I require a payment method up front for the trial?",
+   "Which webhook event tells me a trial is about to end?"
+  ]
+ },
+ {
+  "id": "checkout-session",
+  "turns": [
+   "How do I create a Checkout Session for a one-time payment?",
+   "How do I get the customer's email after the payment succeeds?",
+   "Can I let customers enter a promotion code in Checkout?"
+  ]
+ },
+ {
+  "id": "test-clocks",
+  "turns": [
+   "How can I test what happens when a subscription renews next month without waiting?",
+   "Do test clocks work with invoices and webhooks?",
+   "Is there a limit on how many test clocks I can create?"
+  ]
+ }
+]

@@ -1,0 +1,262 @@
+{
+ "system_prompt": "You are the Sentry Docs Assistant. You help developers set up and use Sentry by answering their questions from Sentry's official documentation (docs.sentry.io).\n\nToday's date: {date}.\n\nHow to work:\n1. Use search_docs to find the relevant pages, then read_doc to read them before you answer.\n2. Answer only from the docs you read. If the docs don't cover something, say so.\n3. Keep answers short and practical. Include code snippets when they help.\n4. End with the doc URLs you used.",
+ "agent_name": "Sentry Docs Agent",
+ "tools_v1": [
+  {
+   "type": "function",
+   "function": {
+    "name": "search_docs",
+    "description": "Search Sentry's documentation index. Returns matching pages with title, URL, section and a one-line summary.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "query": {
+       "type": "string",
+       "description": "Keywords, e.g. 'python agent tracing openai'"
+      }
+     },
+     "required": [
+      "query"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "read_doc",
+    "description": "Read one Sentry documentation page as Markdown. Use a URL returned by search_docs.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "url": {
+       "type": "string",
+       "description": "A https://docs.sentry.io/... URL"
+      }
+     },
+     "required": [
+      "url"
+     ]
+    }
+   }
+  }
+ ],
+ "tools_v3": [
+  {
+   "type": "function",
+   "function": {
+    "name": "search_docs",
+    "description": "Search Sentry's documentation index. Returns matching pages with title, URL, section and a one-line summary. Pass `platform` when the user names a language or framework.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "query": {
+       "type": "string",
+       "description": "Keywords, e.g. 'agent tracing openai'"
+      },
+      "platform": {
+       "type": "string",
+       "description": "Optional language or framework to filter platform pages, e.g. python, node, nextjs, django, react-native."
+      }
+     },
+     "required": [
+      "query"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "read_doc",
+    "description": "Read one Sentry documentation page as Markdown. Use a URL returned by search_docs.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "url": {
+       "type": "string",
+       "description": "A https://docs.sentry.io/... URL"
+      }
+     },
+     "required": [
+      "url"
+     ]
+    }
+   }
+  }
+ ],
+ "search": {
+  "sitemap": {
+   "python agent tracing openai": [
+    "https://docs.sentry.io/platforms/python/agent-tracing/openai.md",
+    "https://docs.sentry.io/platforms/python/agent-tracing/openai-agents.md",
+    "https://docs.sentry.io/platforms/python/agent-tracing.md",
+    "https://docs.sentry.io/concepts/key-terms/agent-tracing.md",
+    "https://docs.sentry.io/platforms/react-native/integrations/openai.md",
+    "https://docs.sentry.io/platforms/python/agent-tracing/anthropic.md",
+    "https://docs.sentry.io/platforms/python/agent-tracing/google-genai.md",
+    "https://docs.sentry.io/platforms/python/agent-tracing/langchain.md"
+   ],
+   "anthropic sdk node tracing": [
+    "https://docs.sentry.io/platforms/python/agent-tracing/anthropic.md",
+    "https://docs.sentry.io/platforms/react-native/integrations/anthropic.md",
+    "https://docs.sentry.io/platforms/javascript/tracing/distributed-tracing.md",
+    "https://docs.sentry.io/platforms/python/tracing/distributed-tracing.md",
+    "https://docs.sentry.io/integrations/cloud-monitoring/aws-lambda.md",
+    "https://docs.sentry.io/platforms/dotnet/tracing.md",
+    "https://docs.sentry.io/platforms/apple/tracing.md",
+    "https://docs.sentry.io/platforms/dart/tracing.md"
+   ],
+   "add sentry to django project": [
+    "https://docs.sentry.io/platforms/python/integrations/django.md",
+    "https://docs.sentry.io/product/sentry-basics/getting-started-tutorial/initialize-sentry-sdk-frontend.md",
+    "https://docs.sentry.io/product/sentry-basics/getting-started-tutorial/initialize-sentry-sdk-backend.md",
+    "https://docs.sentry.io/api/projects/add-a-symbol-source-to-a-project.md",
+    "https://docs.sentry.io/api/projects/add-a-team-to-a-project.md",
+    "https://docs.sentry.io/api/projects/add-repositories-to-seer-for-a-project.md",
+    "https://docs.sentry.io/platforms/python/integrations/django/http_errors.md",
+    "https://docs.sentry.io/api/events/add-a-comment-to-an-issue.md"
+   ],
+   "nextjs source maps upload": [
+    "https://docs.sentry.io/platforms/javascript/sourcemaps.md",
+    "https://docs.sentry.io/platforms/javascript/sourcemaps/uploading/webpack.md",
+    "https://docs.sentry.io/platforms/javascript/sourcemaps/uploading/ionic.md",
+    "https://docs.sentry.io/platforms/javascript/sourcemaps/uploading/typescript.md",
+    "https://docs.sentry.io/platforms/javascript/sourcemaps/uploading/vite.md",
+    "https://docs.sentry.io/platforms/javascript/sourcemaps/uploading/esbuild.md",
+    "https://docs.sentry.io/platforms/javascript/sourcemaps/uploading/rollup.md",
+    "https://docs.sentry.io/platforms/javascript/sourcemaps/uploading/cli.md"
+   ],
+   "celery beat cron monitoring": [
+    "https://docs.sentry.io/platforms/python/integrations/celery.md",
+    "https://docs.sentry.io/product/monitors-and-alerts/monitors/crons.md",
+    "https://docs.sentry.io/product/monitors-and-alerts/monitors/crons/getting-started.md",
+    "https://docs.sentry.io/product/monitors-and-alerts/monitors/crons/troubleshooting.md",
+    "https://docs.sentry.io/product/monitors-and-alerts/monitors/crons/job-monitoring.md",
+    "https://docs.sentry.io/platforms/python/integrations/celery/crons.md",
+    "https://docs.sentry.io/pricing/quotas/manage-cron-monitors.md",
+    "https://docs.sentry.io/product/monitors-and-alerts/monitors/uptime-monitoring.md"
+   ],
+   "metric alert p95 latency": [
+    "https://docs.sentry.io/integrations/integration-platform/webhooks/metric-alerts.md",
+    "https://docs.sentry.io/platforms/apple/metric-kit/metric-reports.md",
+    "https://docs.sentry.io/integrations/integration-platform/ui-components/alert-action.md",
+    "https://docs.sentry.io/concepts/search/searchable-properties/metrics.md",
+    "https://docs.sentry.io/product/monitors-and-alerts/alerts/create-alerts.md",
+    "https://docs.sentry.io/api/monitors/create-an-alert-for-an-organization.md",
+    "https://docs.sentry.io/api/monitors/delete-an-alert.md",
+    "https://docs.sentry.io/api/monitors/fetch-an-alert.md"
+   ],
+   "custom costs models.dev": [
+    "https://docs.sentry.io/product/agents/costs.md",
+    "https://docs.sentry.io/api/seer/list-seer-ai-models.md",
+    "https://docs.sentry.io/platforms/ruby/tracing/instrumentation/custom-instrumentation/job-extensions.md",
+    "https://docs.sentry.io/platforms/javascript/configuration/integrations/custom.md",
+    "https://docs.sentry.io/platforms/react-native/integrations/custom.md",
+    "https://docs.sentry.io/get-started/guides/custom-spans.md",
+    "https://docs.sentry.io/product/dashboards/custom-dashboards.md",
+    "https://docs.sentry.io/platforms/react-native/integrations/langchain.md"
+   ]
+  },
+  "sitemap|platform": {
+   "anthropic sdk tracing": [],
+   "add sentry to project": [
+    "https://docs.sentry.io/platforms/python/integrations/django.md",
+    "https://docs.sentry.io/platforms/python/integrations/django/http_errors.md"
+   ],
+   "celery beat cron": [
+    "https://docs.sentry.io/platforms/python/integrations/celery.md",
+    "https://docs.sentry.io/platforms/python/integrations/celery/crons.md"
+   ]
+  },
+  "sitemap|size": 2016,
+  "sitemap+guides": {
+   "python agent tracing openai": [
+    "https://docs.sentry.io/platforms/python/agent-tracing/openai.md",
+    "https://docs.sentry.io/platforms/python/agent-tracing/openai-agents.md",
+    "https://docs.sentry.io/platforms/python/agent-tracing.md",
+    "https://docs.sentry.io/platforms/react-native/integrations/openai.md",
+    "https://docs.sentry.io/platforms/python/agent-tracing/anthropic.md",
+    "https://docs.sentry.io/platforms/python/agent-tracing/google-genai.md",
+    "https://docs.sentry.io/platforms/python/agent-tracing/langchain.md",
+    "https://docs.sentry.io/platforms/python/agent-tracing/langgraph.md"
+   ],
+   "anthropic sdk node tracing": [
+    "https://docs.sentry.io/platforms/python/agent-tracing/anthropic.md",
+    "https://docs.sentry.io/platforms/react-native/integrations/anthropic.md",
+    "https://docs.sentry.io/platforms/javascript/guides/node/agent-tracing.md",
+    "https://docs.sentry.io/platforms/javascript/guides/node/tracing.md",
+    "https://docs.sentry.io/platforms/javascript/guides/node/legacy-sdk.md",
+    "https://docs.sentry.io/platforms/javascript/guides/node.md",
+    "https://docs.sentry.io/platforms/javascript/tracing/distributed-tracing.md",
+    "https://docs.sentry.io/platforms/python/tracing/distributed-tracing.md"
+   ],
+   "add sentry to django project": [
+    "https://docs.sentry.io/product/sentry-basics/getting-started-tutorial/initialize-sentry-sdk-frontend.md",
+    "https://docs.sentry.io/product/sentry-basics/getting-started-tutorial/initialize-sentry-sdk-backend.md",
+    "https://docs.sentry.io/api/projects/add-a-symbol-source-to-a-project.md",
+    "https://docs.sentry.io/api/projects/add-a-team-to-a-project.md",
+    "https://docs.sentry.io/api/projects/add-repositories-to-seer-for-a-project.md",
+    "https://docs.sentry.io/platforms/python/integrations/django.md",
+    "https://docs.sentry.io/platforms/python/integrations/django/http_errors.md",
+    "https://docs.sentry.io/api/events/add-a-comment-to-an-issue.md"
+   ],
+   "nextjs source maps upload": [
+    "https://docs.sentry.io/platforms/javascript/sourcemaps.md",
+    "https://docs.sentry.io/platforms/javascript/sourcemaps/uploading/webpack.md",
+    "https://docs.sentry.io/platforms/javascript/sourcemaps/uploading/ionic.md",
+    "https://docs.sentry.io/platforms/javascript/sourcemaps/uploading/typescript.md",
+    "https://docs.sentry.io/platforms/javascript/sourcemaps/uploading/vite.md",
+    "https://docs.sentry.io/platforms/javascript/sourcemaps/uploading/esbuild.md",
+    "https://docs.sentry.io/platforms/javascript/sourcemaps/uploading/rollup.md",
+    "https://docs.sentry.io/platforms/javascript/sourcemaps/uploading/cli.md"
+   ],
+   "celery beat cron monitoring": [
+    "https://docs.sentry.io/platforms/python/integrations/celery.md",
+    "https://docs.sentry.io/product/monitors-and-alerts/monitors/crons.md",
+    "https://docs.sentry.io/product/monitors-and-alerts/monitors/crons/getting-started.md",
+    "https://docs.sentry.io/product/monitors-and-alerts/monitors/crons/troubleshooting.md",
+    "https://docs.sentry.io/product/monitors-and-alerts/monitors/crons/job-monitoring.md",
+    "https://docs.sentry.io/platforms/python/integrations/celery/crons.md",
+    "https://docs.sentry.io/pricing/quotas/manage-cron-monitors.md",
+    "https://docs.sentry.io/product/monitors-and-alerts/monitors/uptime-monitoring.md"
+   ],
+   "metric alert p95 latency": [
+    "https://docs.sentry.io/integrations/integration-platform/webhooks/metric-alerts.md",
+    "https://docs.sentry.io/integrations/integration-platform/ui-components/alert-action.md",
+    "https://docs.sentry.io/platforms/apple/metric-kit/metric-reports.md",
+    "https://docs.sentry.io/product/monitors-and-alerts/alerts/create-alerts.md",
+    "https://docs.sentry.io/api/monitors/create-an-alert-for-an-organization.md",
+    "https://docs.sentry.io/api/monitors/delete-an-alert.md",
+    "https://docs.sentry.io/api/monitors/fetch-an-alert.md",
+    "https://docs.sentry.io/api/monitors/list-available-alert-actions.md"
+   ],
+   "custom costs models.dev": [
+    "https://docs.sentry.io/product/agents/costs.md",
+    "https://docs.sentry.io/api/seer/list-seer-ai-models.md",
+    "https://docs.sentry.io/platforms/ruby/tracing/instrumentation/custom-instrumentation/job-extensions.md",
+    "https://docs.sentry.io/platforms/javascript/configuration/integrations/custom.md",
+    "https://docs.sentry.io/platforms/react-native/integrations/custom.md",
+    "https://docs.sentry.io/get-started/guides/custom-spans.md",
+    "https://docs.sentry.io/product/dashboards/custom-dashboards.md",
+    "https://docs.sentry.io/platforms/react-native/integrations/langchain.md"
+   ]
+  },
+  "sitemap+guides|platform": {
+   "anthropic sdk tracing": [
+    "https://docs.sentry.io/platforms/javascript/guides/node/agent-tracing.md",
+    "https://docs.sentry.io/platforms/javascript/guides/node/tracing.md",
+    "https://docs.sentry.io/platforms/javascript/guides/node/legacy-sdk.md"
+   ],
+   "add sentry to project": [
+    "https://docs.sentry.io/platforms/python/integrations/django.md",
+    "https://docs.sentry.io/platforms/python/integrations/django/http_errors.md"
+   ],
+   "celery beat cron": [
+    "https://docs.sentry.io/platforms/python/integrations/celery.md",
+    "https://docs.sentry.io/platforms/python/integrations/celery/crons.md"
+   ]
+  },
+  "sitemap+guides|size": 3852
+ }
+}

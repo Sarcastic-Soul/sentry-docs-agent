@@ -1,0 +1,15 @@
+{"conversation_id": "conv_workers-kv_ce1783", "question": "How do I bind a KV namespace to my Worker and read a value?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_workers-kv_ce1783", "question": "How do I create the namespace for local development with wrangler?", "correct": 4, "complete": 5, "problem": "Minor inconsistency/unsupported detail about whether local KV is keyed by binding or namespace ID."}
+{"conversation_id": "conv_workers-kv_ce1783", "question": "How long until a write is visible everywhere?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_d1-migrations_8a6d9e", "question": "How do I create and apply migrations for a D1 database?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_d1-migrations_8a6d9e", "question": "How do I run them against the local database first?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_d1-migrations_8a6d9e", "question": "How do I query D1 from a Worker?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_durable-object-alarms_38f925", "question": "How do I schedule work in a Durable Object with alarms?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_durable-object-alarms_38f925", "question": "What happens if the alarm handler throws?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_durable-object-alarms_38f925", "question": "Can a Durable Object have more than one alarm?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_r2-presigned_0539a6", "question": "How do I generate a presigned URL to upload to R2?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_r2-presigned_0539a6", "question": "Which S3 SDK settings do I need for R2?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_r2-presigned_0539a6", "question": "Can I set CORS on the bucket for browser uploads?", "correct": 4, "complete": 5, "problem": "The CLI example uses the dashboard CORS JSON format, but Wrangler/cf require the rules/allowed JSON structure."}
+{"conversation_id": "conv_workers-ai_bd0971", "question": "How do I call a Workers AI text model from a Worker?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_workers-ai_bd0971", "question": "How do I stream the response back to the client?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_workers-ai_bd0971", "question": "How is Workers AI usage priced?", "correct": 5, "complete": 5, "problem": ""}

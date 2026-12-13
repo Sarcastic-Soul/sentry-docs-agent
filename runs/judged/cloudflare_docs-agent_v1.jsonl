@@ -1,0 +1,15 @@
+{"conversation_id": "conv_workers-kv_47b75e", "question": "How do I bind a KV namespace to my Worker and read a value?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_workers-kv_47b75e", "question": "How do I create the namespace for local development with wrangler?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_workers-kv_47b75e", "question": "How long until a write is visible everywhere?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_d1-migrations_2318e4", "question": "How do I create and apply migrations for a D1 database?", "correct": 4, "complete": 5, "problem": "The test harness API `worker.applyD1Migrations(\"DB\")` is unsupported/likely incorrect, and the 'takes no database argument' note only applies to `cf`, not Wrangler."}
+{"conversation_id": "conv_d1-migrations_2318e4", "question": "How do I run them against the local database first?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_d1-migrations_2318e4", "question": "How do I query D1 from a Worker?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_durable-object-alarms_b093dc", "question": "How do I schedule work in a Durable Object with alarms?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_durable-object-alarms_b093dc", "question": "What happens if the alarm handler throws?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_durable-object-alarms_b093dc", "question": "Can a Durable Object have more than one alarm?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_r2-presigned_7f884d", "question": "How do I generate a presigned URL to upload to R2?", "correct": 4, "complete": 5, "problem": "Says presigned URLs are generated client-side, while the docs specify server-side; the Worker aws4fetch snippet also omits the service/region shown in the docs."}
+{"conversation_id": "conv_r2-presigned_7f884d", "question": "Which S3 SDK settings do I need for R2?", "correct": 5, "complete": 4, "problem": "Missing jurisdiction-specific endpoints for buckets created with jurisdictions."}
+{"conversation_id": "conv_r2-presigned_7f884d", "question": "Can I set CORS on the bucket for browser uploads?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_workers-ai_9db03c", "question": "How do I call a Workers AI text model from a Worker?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_workers-ai_9db03c", "question": "How do I stream the response back to the client?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_workers-ai_9db03c", "question": "How is Workers AI usage priced?", "correct": 3, "complete": 5, "problem": "Per-model examples include unsupported/misattributed models, e.g. qwen3-30b-a3b-fp8 uses llama-3.2-3b pricing."}

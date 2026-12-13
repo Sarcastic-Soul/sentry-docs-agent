@@ -1,0 +1,27 @@
+[project]
+name = "trace-agent"
+version = "0.1.0"
+description = "Add your description here"
+authors = [
+    { name = "Sarcastic-Soul", email = "anishisbusy@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "openai>=3.68",
+    "python-dotenv>=1.2.4",
+    "sentry-sdk>=3.1",
+]
+
+[project.scripts]
+trace-agent = "trace_agent:main"
+docs-agent = "trace_agent.docs_agent:main"
+
+[build-system]
+requires = ["uv_build>=0.13.7,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "playwright>=1.66.0",
+    "pytest>=9.2.0",
+]

@@ -1,0 +1,15 @@
+{"conversation_id": "conv_rls-own-rows_151a58", "question": "How do I write a row level security policy so users can only read their own rows?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_rls-own-rows_151a58", "question": "How do I let them insert rows only for themselves too?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_rls-own-rows_151a58", "question": "My policies make queries slow. How do I speed them up?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_nextjs-ssr-auth_b20b5e", "question": "How do I set up Supabase Auth with the Next.js App Router and server-side rendering?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_nextjs-ssr-auth_b20b5e", "question": "Why should I use getUser instead of getSession on the server?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_nextjs-ssr-auth_b20b5e", "question": "How do I refresh the session in middleware?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_edge-fn-secrets_4b4a05", "question": "How do I use secrets in a Supabase Edge Function?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_edge-fn-secrets_4b4a05", "question": "How do I set them for local development?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_edge-fn-secrets_4b4a05", "question": "Which secrets are available by default?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_storage-signed-urls_1f7502", "question": "How do I give a user temporary access to a private file in Supabase Storage?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_storage-signed-urls_1f7502", "question": "Can I create a signed upload URL too?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_storage-signed-urls_1f7502", "question": "How do I restrict uploads to images under 5 MB?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_realtime-changes_1a6f59", "question": "How do I listen to inserts on a table with Supabase Realtime in JavaScript?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_realtime-changes_1a6f59", "question": "Do Realtime postgres changes respect row level security?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_realtime-changes_1a6f59", "question": "How do I filter changes to a single row?", "correct": 5, "complete": 5, "problem": ""}

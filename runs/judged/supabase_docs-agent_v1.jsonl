@@ -1,0 +1,15 @@
+{"conversation_id": "conv_rls-own-rows_e9dc2b", "question": "How do I write a row level security policy so users can only read their own rows?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_rls-own-rows_e9dc2b", "question": "How do I let them insert rows only for themselves too?", "correct": 4, "complete": 5, "problem": "The note about omitting WITH CHECK and USING deciding insert rows is misleading because INSERT policies cannot have USING."}
+{"conversation_id": "conv_rls-own-rows_e9dc2b", "question": "My policies make queries slow. How do I speed them up?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_nextjs-ssr-auth_1acd41", "question": "How do I set up Supabase Auth with the Next.js App Router and server-side rendering?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_nextjs-ssr-auth_1acd41", "question": "Why should I use getUser instead of getSession on the server?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_nextjs-ssr-auth_1acd41", "question": "How do I refresh the session in middleware?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_edge-fn-secrets_d1b31c", "question": "How do I use secrets in a Supabase Edge Function?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_edge-fn-secrets_d1b31c", "question": "How do I set them for local development?", "correct": 3, "complete": 5, "problem": "The [edge_runtime.secrets] config option is not supported by the provided documentation."}
+{"conversation_id": "conv_edge-fn-secrets_d1b31c", "question": "Which secrets are available by default?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_storage-signed-urls_abb595", "question": "How do I give a user temporary access to a private file in Supabase Storage?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_storage-signed-urls_abb595", "question": "Can I create a signed upload URL too?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_storage-signed-urls_abb595", "question": "How do I restrict uploads to images under 5 MB?", "correct": 4, "complete": 5, "problem": "The standard-upload 6 MB recommendation is not in the cited docs, though the core bucket restriction guidance is correct."}
+{"conversation_id": "conv_realtime-changes_f39cfc", "question": "How do I listen to inserts on a table with Supabase Realtime in JavaScript?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_realtime-changes_f39cfc", "question": "Do Realtime postgres changes respect row level security?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_realtime-changes_f39cfc", "question": "How do I filter changes to a single row?", "correct": 4, "complete": 5, "problem": "Negation example uses wrong syntax (`not.id=eq.1` should be `id=not.eq.1`), and the `select` option is not supported by the cited docs."}

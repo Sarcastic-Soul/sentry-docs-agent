@@ -1,0 +1,15 @@
+{"conversation_id": "conv_webhook-verify_4755a3", "question": "How do I verify Stripe webhook signatures in a Node.js Express app?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_webhook-verify_4755a3", "question": "Why does verification fail when I use express.json() before my webhook route?", "correct": 4, "complete": 5, "problem": "The body-parser verify workaround and quoted framework warning aren't supported by the provided docs."}
+{"conversation_id": "conv_webhook-verify_4755a3", "question": "How do I test webhooks locally?", "correct": 4, "complete": 5, "problem": "The specific-event flag for thin events is likely `--thin-events`, not `--events`, and the trigger example is snapshot-only; otherwise the local testing steps match the docs."}
+{"conversation_id": "conv_idempotency_5a9e83", "question": "What are idempotency keys in the Stripe API and when should I use them?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_idempotency_5a9e83", "question": "How long does Stripe keep an idempotency key?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_idempotency_5a9e83", "question": "What happens if I retry with the same key but different parameters?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_subscription-trial_27bb3f", "question": "How do I create a subscription with a 14-day free trial?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_subscription-trial_27bb3f", "question": "Can I require a payment method up front for the trial?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_subscription-trial_27bb3f", "question": "Which webhook event tells me a trial is about to end?", "correct": 3, "complete": 5, "problem": "Main event is correct, but the configurable webhook interval and 7-day hosted email claims are unsupported/likely incorrect."}
+{"conversation_id": "conv_checkout-session_96f63d", "question": "How do I create a Checkout Session for a one-time payment?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_checkout-session_96f63d", "question": "How do I get the customer's email after the payment succeeds?", "correct": 4, "complete": 5, "problem": "Minor overstatement: customer_details.email availability depends on Customer existence or promotional consent per the docs."}
+{"conversation_id": "conv_checkout-session_96f63d", "question": "Can I let customers enter a promotion code in Checkout?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_test-clocks_43ac4a", "question": "How can I test what happens when a subscription renews next month without waiting?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_test-clocks_43ac4a", "question": "Do test clocks work with invoices and webhooks?", "correct": 5, "complete": 5, "problem": ""}
+{"conversation_id": "conv_test-clocks_43ac4a", "question": "Is there a limit on how many test clocks I can create?", "correct": 3, "complete": 5, "problem": "It correctly says no documented cap, but the 30-day auto-delete and 72-month advance limits are wrong/unsupported."}

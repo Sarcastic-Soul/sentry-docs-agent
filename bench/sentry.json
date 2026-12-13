@@ -1,0 +1,22 @@
+[
+  {"id": "py-agent-tracing", "turns": ["How do I set up Sentry agent tracing for a Python app that calls the OpenAI SDK?", "Prompts are recorded by default? How do I turn that off?", "How do I group several turns of a chat into one conversation in Sentry?"]},
+  {"id": "node-anthropic", "turns": ["I use @anthropic-ai/sdk in Node. What do I need for Sentry to trace the Claude calls?", "Why must Sentry be loaded with --import before my app?", "Which minimum @sentry/node version supports this out of the box?"]},
+  {"id": "custom-costs", "turns": ["My model isn't in models.dev, so Sentry shows $0 cost. How do I send my own costs?", "Do cached tokens count inside input_tokens or separately?", "What happens if I send cache_read tokens larger than input_tokens?"]},
+  {"id": "manual-spans", "turns": ["I have a hand-written agent loop. Which spans should I create manually for Sentry agent tracing?", "What are the required attributes on a chat span?", "How should I mark a failed tool call so it shows in the Tool Errors widget?"]},
+  {"id": "releases", "turns": ["How do I tell Sentry which release my Python app is running?", "How can I associate commits with a release from the CLI?", "What does finalizing a release do?"]},
+  {"id": "metric-alerts", "turns": ["How do I create a metric alert on p95 latency for my project?", "Can I alert on a custom span attribute?", "How do I get alert notifications in Slack?"]},
+  {"id": "logs-python", "turns": ["How do I send Python logging output to Sentry Logs?", "Can I drop noisy logs before they're sent?", "How are logs linked to traces?"]},
+  {"id": "sampling", "turns": ["What trace sample rate should I use in production?", "How do I sample some routes more than others in Python?", "Does sampling affect error events too?"]},
+  {"id": "mcp-server", "turns": ["How do I monitor an MCP server written in Python with Sentry?", "What spans does the MCP integration create?", "Can I see which MCP tool calls fail most?"]},
+  {"id": "conversations-view", "turns": ["What is the Conversations view in Sentry's AI agents product?", "Why does my conversation have no title?", "What should I use as a conversation ID?"]},
+  {"id": "nextjs-sourcemaps", "turns": ["My Next.js production errors have minified stack traces. How do I fix that?", "Where do I put the Sentry auth token for the upload, and should I commit it?", "How can I check that a source map is linked to my JS file?"]},
+  {"id": "crons", "turns": ["How do I monitor a Celery beat scheduled task with Sentry?", "What happens if a job doesn't check in on time?", "Can I wrap a plain shell cron job too?"]},
+  {"id": "pii-scrubbing", "turns": ["How do I stop Sentry from collecting user IP addresses?", "How can I scrub a custom field like 'ssn' from events on the server side?", "What's the difference between before_send and server-side data scrubbing?"]},
+  {"id": "langgraph", "turns": ["Does Sentry support LangGraph agents in Python?", "Will it show handoffs between agents?", "How do I name my agents so they don't show up as unnamed?"]},
+  {"id": "dashboards", "turns": ["What widgets are on the AI Agents dashboard?", "Where do I see token usage by model?", "Can I build my own dashboard widget for cost per conversation?"]},
+  {"id": "seer", "turns": ["What is Seer in Sentry?", "How do I get a root cause analysis for an issue?", "Can Seer open a pull request with a fix?"]},
+  {"id": "uptime", "turns": ["How do I set up uptime monitoring for my API endpoint?", "How often does Sentry check the URL?", "Will a failed uptime check create an issue?"]},
+  {"id": "django", "turns": ["How do I add Sentry to a Django project?", "How do I capture the logged-in user on errors?", "Can I trace database queries too?"]},
+  {"id": "sdk-v3-migration", "turns": ["What changed in the Sentry Python SDK 3.0?", "Where did stream_gen_ai_spans go?", "How do I create a span with attributes in SDK 3?"]},
+  {"id": "otlp-claude", "turns": ["Can I send traces from the Claude Platform to Sentry without code?", "What's the difference between Full content and Metadata only?", "Does it work for Bedrock?"]}
+]

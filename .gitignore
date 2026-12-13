@@ -1,0 +1,22 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Cached public docs (re-fetchable)
+data/
+
+# screenshot browser profile (holds a Sentry login session)
+.browser-profile/
+shots/raw/
